@@ -198,8 +198,8 @@ def placed(shapes):
             out.append((name, s))
     for i, (x, y) in enumerate(m["centres"]):
         mo = shapes["motor"].copy()
-        # Turn the wires towards the middle of the drone.
-        mo.rotate(V(), Z, math.degrees(math.atan2(-y, -x)))
+        # Wires point to the middle, turned a little so the screws sit evenly about the arm.
+        mo.rotate(V(), Z, math.degrees(math.atan2(-y, -x)) + 45 - m["holes"]["degrees_from_wires"])
         mo.translate(V(x, y, 0))
         p = propeller(1 if x * y > 0 else -1)
         p.translate(V(x, y, m["body_height"]))
