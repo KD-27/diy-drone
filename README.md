@@ -6,7 +6,7 @@ An open-source 250 mm drone that explores indoor spaces without GPS, avoids obst
 
 ## Status
 
-Specifications are agreed and the main parts are chosen: about 586 g, 11 minutes of hover time and $579 per drone (all estimates). Next up: fixing the board sizes, then designing the frame.
+Specifications are agreed and the main parts are chosen: about 586 g, 11 minutes of hover time and $579 per drone (all estimates). The board sizes and layout are fixed. Next up: checking the onboard computer, then designing our own organic frame.
 
 See [SPEC.md](SPEC.md) for the full specification, and [ROADMAP.md](ROADMAP.md) for progress.
 
@@ -16,7 +16,7 @@ See [SPEC.md](SPEC.md) for the full specification, and [ROADMAP.md](ROADMAP.md) 
 |---|---|---|
 | [`parts/`](parts/README.md) | Parts list, weight and cost | Python |
 | `cad/` | Frame: carbon fibre and fully 3D-printed versions | FreeCAD |
-| `pcb/` | Flight controller, motor driver, and power and sensor boards | KiCad |
+| [`pcb/`](pcb/README.md) | Flight controller, motor driver, and power and sensor boards | KiCad |
 | `sim/` | Physics model and test rooms | MuJoCo |
 | `firmware/` | ArduPilot and motor driver configuration | ArduPilot, AM32 |
 | `autonomy/` | Mapping, route planning and marker search | Python |

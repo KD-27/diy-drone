@@ -1,0 +1,27 @@
+{
+  "units": "mm",
+  "axes": "origin at the drone's centre on top of the main plate; x forward, y left, z up",
+  "boards": {
+    "A": {"name": "Flight controller", "size": [38, 38], "corner_radius": 4, "thickness": 1.6,
+          "holes": {"pattern": [30.5, 30.5], "diameter": 4.0, "fits": "M3 with rubber grommet"},
+          "parts_above": 5, "parts_below": 2, "position": [0, 0, 15.6]},
+    "B": {"name": "Motor drivers", "size": [42, 42], "corner_radius": 4, "thickness": 1.6,
+          "holes": {"pattern": [30.5, 30.5], "diameter": 4.0, "fits": "M3 with rubber grommet"},
+          "parts_above": 5, "parts_below": 3, "position": [0, 0, 6]},
+    "C": {"name": "Power and sensors", "size": [65, 30], "corner_radius": 3, "thickness": 1.6,
+          "holes": {"pattern": [58, 23], "diameter": 2.75, "fits": "M2.5"},
+          "parts_above": 8, "parts_below": 3, "position": [-58.5, 0, 4]}
+  },
+  "bought_parts": {
+    "computer": {"name": "Raspberry Pi Zero 2 W", "size": [65, 30], "thickness": 1.4,
+                 "holes": {"pattern": [58, 23], "diameter": 2.75}, "parts_above": 4, "parts_below": 0,
+                 "position": [-58.5, 0, 16.6]},
+    "battery": {"size": [75, 37, 35], "position": [9, 0, -37]},
+    "scanner": {"name": "LDROBOT LD19", "size": [46.29, 54, 34.8], "position": [0, 0, 26],
+                "holes": "3 x 2.5 mm: two 46.8 apart, the third 31.92 from the line between them"},
+    "position_sensor": {"name": "MicoAir MTF-01", "size": [29.3, 17, 14.5], "position": [-50, 0, -16.5],
+                        "holes": {"pattern": [24.3, 12], "diameter": 2.5}}
+  },
+  "scanner_plate": {"z": 24, "thickness": 2},
+  "main_plate_thickness": 2
+}

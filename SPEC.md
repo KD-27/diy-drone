@@ -1,4 +1,4 @@
-# DIY Drone: Specification v1.1
+# DIY Drone: Specification v1.2
 
 **Status:** approved 22 December 2026. Simulation project: not flight-tested.
 
@@ -21,7 +21,20 @@ Figures marked * are estimates.
 | Battery | 4S LiPo, 14.8 V, 1500 mAh |
 | Hover time | About 11 minutes* |
 | Indoor speed | 1 m/s normal, 2 m/s limit |
-| Frame | Main: carbon fibre plates with 3D-printed mounts. Alternative: fully 3D printed |
+| Frame | Our own organic design. Main: carbon fibre plates with 3D-printed parts. Alternative: fully 3D printed |
+
+### Frame design
+
+The frame is designed from scratch with an organic, one-of-a-kind shape. The shape has to earn its place, so each version is checked for:
+
+- strength and stiffness, including hard landings
+- weight and balance
+- airflow under the propellers
+- vibration reaching the motion sensor
+- cooling for the motor drivers and computer
+- a clear view for the scanner, camera and position sensor
+- protection for people, propellers and electronics
+- how easily it can be cut, printed, assembled and repaired
 
 ### Parts, weight and cost
 
@@ -44,8 +57,10 @@ The fully printed frame will be heavier. It gets its own budget during the CAD s
 | Board | Job | Starting point |
 |---|---|---|
 | A. Flight controller | Runs ArduPilot, holds the IMU and barometer | STM32H743 processor |
-| B. Motor drivers | Drives four motors | 20 A per motor continuous, 30 A short peak, AM32 open-source firmware |
-| C. Power and sensors | Battery input, 5 V supplies, current sensing, connectors for the sensors and computer | - |
+| B. Motor drivers | Main battery input, drives four motors, measures battery current | 20 A per motor continuous, 30 A short peak, AM32 open-source firmware |
+| C. Power and sensors | 5 V supplies, connectors for the sensors and computer | - |
+
+Sizes, mounting holes and layout are in [pcb/README.md](pcb/README.md).
 
 Design order: C, then A, then B (easiest to hardest). Each board has its own review. If B proves unsafe or impractical, a ready-made motor driver board must be able to replace it, so A and B connect through a common 8-pin motor driver connector.
 

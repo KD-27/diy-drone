@@ -56,12 +56,12 @@ Prices are for one drone, before shipping and import tax. They leave out a batte
 ## Open questions
 
 - [ ] The Raspberry Pi Zero 2 W has only 512 MB of memory. Check that it can map, plan and find the marker at the same time. Fallback: Raspberry Pi 4.
-- [ ] ArduPilot documents the LD06 scanner. Confirm that the LD19 works with the same setting.
+- [x] ArduPilot documents the LD06 scanner. The LD19 should work with the same setting: [LDROBOT's driver](https://github.com/ldrobotSensorTeam/ldlidar_stl_ros2) treats both alike, and [ArduPilot's driver](https://github.com/ArduPilot/ardupilot/blob/master/libraries/AP_Proximity/AP_Proximity_LD06.cpp) expects the same data format. Not tested on hardware.
 - [ ] The STM32H743 processor was low in stock for factory assembly (64 left). Check again before designing board A.
 
 ## Limits this sets for the boards
 
 | Board | Requirement |
 |---|---|
-| B. Motor drivers | 4S battery, 20 A continuous and 30 A short peak per motor |
-| C. Power and sensors | 4S input with a 60 A continuous path to board B. 5 V supply for the computer, scanner and sensors, 3 A or more |
+| B. Motor drivers | 4S battery input, 20 A continuous and 30 A short peak per motor, battery current measurement |
+| C. Power and sensors | 4S input. 5 V supply for the computer, scanner and sensors, 3 A or more |
