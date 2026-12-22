@@ -8,7 +8,7 @@ An open-source 250 mm drone that explores indoor spaces without GPS, avoids obst
 
 Specifications are agreed. Next up: choosing parts and designing the frame.
 
-See [SPEC.md](SPEC.md) for the full specification and milestones.
+See [SPEC.md](SPEC.md) for the full specification, and [ROADMAP.md](ROADMAP.md) for progress.
 
 ## Planned contents
 
