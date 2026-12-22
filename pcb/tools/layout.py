@@ -10,6 +10,7 @@ import glob
 import json
 import math
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -168,6 +169,11 @@ def drc():
         print(len(v), *k)
         for q in v[:int(os.environ.get("SHOW", 4))]:
             print("     ", "; ".join("%s (%.1f, %.1f)" % (i["description"][:70], i["pos"]["x"] - OX, OY - i["pos"]["y"]) for i in q["items"][:2]))
+    b = pcbnew.LoadBoard(FILE)
+    for k in P.WHOLE:
+        cut = sum(t.GetLength() for t in b.GetTracks() if t.Type() != pcbnew.PCB_VIA_T and t.GetLayer() == L[k])
+        print("tracks through whole layer %s: %.0f mm" % (b.GetLayerName(L[k]), pcbnew.ToMM(cut)))
+        total += cut > 0
     print("DRC", "PASS" if not total else "%d findings" % total)
     return total
 
@@ -186,6 +192,14 @@ def route():
     for z in [z for z in b.Zones() if z.GetNetname() == "/GND" and z.GetLayer() in (pcbnew.F_Cu, pcbnew.B_Cu)]:
         b.Delete(z)
     assert pcbnew.ExportSpecctraDSN(b, dsn)
+    # Keep tracks out of the layers that must stay whole.
+    with open(dsn, encoding="utf-8") as f:
+        text = f.read()
+    for k in P.WHOLE:
+        text, n = re.subn(r"(\(layer %s\s+\(type )signal" % re.escape(b.GetLayerName(L[k])), r"\1power", text)
+        assert n == 1, k
+    with open(dsn, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
     b = pcbnew.LoadBoard(FILE)
     r = subprocess.run([ROUTER, "-de", dsn, "-do", ses, "-mp", str(getattr(P, "PASSES", 30)), "-mt", "4"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=560)
     log = (r.stdout + r.stderr).strip().split("\n")

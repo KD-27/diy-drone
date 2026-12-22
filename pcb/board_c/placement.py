@@ -1,6 +1,7 @@
 """Where every part of board C sits: x, y in mm from the centre, seen from above, then turn in degrees."""
 SIZE = (65, 30, 3)
 LAYERS = 4
+WHOLE = ["1"]    # layers with no tracks: ground
 ZOOM = 1.35
 CLASSES = {  # name: track, clearance, via, drill, nets
     "Default": (.2, .15, .5, .3, []),

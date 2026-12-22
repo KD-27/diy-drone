@@ -16,8 +16,10 @@ Takes the battery, makes two 5 V supplies, and carries the Raspberry Pi and the 
 | | **Total** | **1.45 A, 28% spare** |
 | 5 V for the sensors (2 A) | Laser scanner | 0.18 A |
 | | Position sensor | 0.10 A |
-| | **Total** | **0.28 A, 86% spare** |
-| From the battery at 12 V | Everything, at 88% efficiency (assumed) | 0.8 A, behind a 3 A fuse |
+| | Board A, busy (our allowance) | 0.35 A |
+| | Radio receiver (our allowance) | 0.10 A |
+| | **Total** | **0.73 A, 63% spare** |
+| From the battery at 12 V | Everything, at 88% efficiency (assumed) | 1.0 A, behind a 3 A fuse |
 
 At the full 1.45 A the first regulator warms by about 90 °C above the air in the worst case (1 W lost at 89 °C/W, from the datasheet's thermal figure). Typical use is about half that current. The airflow from the propellers helps; measure it first if anyone builds one.
 
@@ -58,7 +60,7 @@ Routing uses [freerouting](https://github.com/freerouting/freerouting) 2.6.0 in 
 
 - [x] Every part inside its voltage limit at 16.8 V. The spike absorber clamps at about 29 V, below the regulators' 32 V
 - [x] Battery tracks 0.8 mm wide; each 5 V supply spreads over four vias
-- [x] Whole ground layer under everything
+- [x] Whole ground layer under everything. The first version had tracks running through it; the board was re-routed and `layout.py` now checks for this
 - [x] Holes match the Raspberry Pi and the frame; all parts below the 8 mm limit
 - [x] Pi socket pins match the Pi seen from above
 - [ ] Part rotations in the positions file must be checked in JLCPCB's preview before ordering
