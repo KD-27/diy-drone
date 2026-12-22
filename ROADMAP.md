@@ -27,4 +27,4 @@ We work through the milestones in order, without fixed deadlines. This page reco
 
 ## Log
 
-- **2026-12-22:** Project started. Goal, size, sensors, boards and milestones agreed. Main parts chosen: about 586 g and $579 per drone. Board sizes and layout fixed. The frame will be our own organic design.
+- **2026-12-22:** Project started. Goal, size, sensors, boards and milestones agreed. Main parts chosen: about 636 g and $596 per drone. Added remote control and a forward depth sensor. Board sizes and layout fixed. The frame will be our own organic design, 3D printed.

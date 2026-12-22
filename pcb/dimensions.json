@@ -20,7 +20,10 @@
     "scanner": {"name": "LDROBOT LD19", "size": [46.29, 54, 34.8], "position": [0, 0, 26],
                 "holes": "3 x 2.5 mm: two 46.8 apart, the third 31.92 from the line between them"},
     "position_sensor": {"name": "MicoAir MTF-01", "size": [29.3, 17, 14.5], "position": [-50, 0, -16.5],
-                        "holes": {"pattern": [24.3, 12], "diameter": 2.5}}
+                        "holes": {"pattern": [24.3, 12], "diameter": 2.5}},
+    "camera": {"name": "Raspberry Pi Camera Module 3", "size": [11.5, 25, 24], "position": [46, 0, 0],
+               "holes": {"pattern": [21, 12.5], "diameter": 2.2}, "facing": "forward"},
+    "depth_sensor": {"name": "Pololu VL53L5CX", "size": [3, 18, 13], "position": [56, 0, -16], "facing": "forward"}
   },
   "scanner_plate": {"z": 24, "thickness": 2},
   "main_plate_thickness": 2
