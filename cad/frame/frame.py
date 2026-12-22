@@ -1,7 +1,8 @@
 """The drone's frame: thin branches that split and join again, like a tree.
 
-    python cad/frame/frame.py          make frame.stl and run every check
-    python cad/frame/frame.py --quick  only make frame.stl
+    python cad/frame/frame.py          draw the frame and run every check
+    python cad/frame/frame.py --draw   only draw it
+    python cad/frame/frame.py --check  only run the checks
 
 Change the sizes below, or the part positions in pcb/dimensions.json, and the
 whole frame grows to fit.
@@ -20,12 +21,14 @@ from frames import DIM, M  # noqa: E402
 from shapes import Shape, mesh, write_stl  # noqa: E402
 
 # --- Sizes you can change (mm) -------------------------------------------
-TWIG = 2.6            # half thickness of the thinnest branches
-BRANCH = 3.1          # half thickness of the main branches
-ROOT = 3.4            # half thickness of the lower branches
-BODY = 2.9            # half thickness of the shoulders and hips
-BLEND = 6.0           # how softly branches melt together
-LEG = 2.8             # half thickness of the legs
+TWIG = 2.8            # half thickness of the thinnest branches
+BRANCH = 3.4          # half thickness of the main branches
+ROOT = 3.6            # half thickness of the lower branches
+BODY = 3.1            # half thickness of the shoulders and hips
+BLEND = 2.5           # extra material where branches meet
+SOFT = 2.2            # how strongly the whole form is smoothed
+LEG = 2.9             # half thickness of the legs
+FINE = 0.7            # detail of the finished surface
 FOOT = -42.0          # feet end here; the battery ends at -37
 MOTOR_PAD = 4.0       # with M2 x 6 mm screws, 2 mm goes into the motor
 INSERT_M3 = 4.0       # hole for a melted-in brass thread, M3
@@ -34,77 +37,127 @@ INSERT_M2 = 3.2       # the same for M2
 FREE = 2.2            # hole an M2 screw slides through
 
 
-def grow(step=1.0):
-    s = Shape(step)
-    # Trunk: two rails with crossing twigs, from nose to tail.
-    s.limb([(44, 14, -1), (26, 26, -2), (-10, 26, -2), (-30, 15, -1)], [TWIG, BRANCH, BRANCH, TWIG], k=BLEND)
-    s.limb([(-28, 15, -.5), (-60, 17, -.5), (-90, 10, -.5)], [TWIG + .2, TWIG, TWIG + .4], k=BLEND)
-    for a, b in (((-88, 0), (-80, 12.5)), ((-75, 0), (-62, 14)), ((-75, 0), (-89, 11)), ((-50, 0), (-62, 14)),
-                 ((-50, 0), (-32, 14)), ((-24, 0), (-32, 14)), ((-24, 0), (-15, 15)), ((6, 0), (-15, 15)),
-                 ((6, 0), (15, 15)), ((28, 0), (15, 15)), ((15, 15), (19, 23)), ((-15, 15), (-19, 23))):
-        s.limb([(*a, -1), (*b, -1)], [TWIG - .2, TWIG], k=4, flat=.75, n=2)
-    frames.body(s, BODY, 2.4)
+def branches(s):
+    """The living shape: only flowing curves, no fixings yet."""
+    def limb(points, radii, k=BLEND, flat=1.0):
+        # Smoothing slims thin branches, so they start out thicker by that much.
+        s.limb(points, [r + SOFT**2 / 2 / r for r in radii], k=k, flat=flat, n=26, ease=True)
+
+    # Shoulders arch over the front of the battery, hips behind it.
+    limb([(31, 0, 7), (31, 17, 8), (30, 27, -6)], [BODY + .9, BODY + .8, BODY + 1], flat=2)
+    limb([(-32.6, 0, -9), (-32.6, 16, -9), (-30, 26, -8)], [BODY - .2, BODY - .2, BODY + .6], flat=2.8)
+    # One rail along each side joins them, and runs on into the tail.
+    limb([(30, 27, -6), (10, 28, -6), (-10, 28, -6), (-30, 25, -7)], [3.2, BRANCH, BRANCH, 3.2], flat=1.9)
+    limb([(-26, 24, -3), (-40, 13, -.5), (-60, 16.5, -.5), (-89, 11, -.5)], [BRANCH, TWIG + .3, TWIG + .1, TWIG + .5])
+    # Ties across the body. They carry the board stack.
+    for sx in (1, -1):
+        limb([(sx * 24, 27, -3), (sx * 19, 18, -.5), (sx * 9, 9, 0), (0, 0, 0)], [TWIG + .3, TWIG + .2, TWIG, TWIG], flat=.8)
+    limb([(15, 15, -.4), (23, 14, 0), (31, 12, 1)], [TWIG, TWIG - .1, TWIG], flat=.8)
+    limb([(-15, 15, -.4), (-22, 19, -1), (-30, 21, -3)], [TWIG + .6, TWIG + 1, TWIG + .6], flat=.8)
+    # Tail: an open lattice under board C and the Raspberry Pi.
+    limb([(-62, 0, -.6), (-55, 9, -.6), (-44, 15, -.6)], [TWIG, TWIG - .1, TWIG], flat=.8)
+    limb([(-62, 0, -.6), (-68, 9, -.6), (-78, 14, -.6)], [TWIG, TWIG - .1, TWIG], flat=.8)
+    limb([(-88, 0, -.6), (-88, 6, -.6), (-87.5, 11.5, -.6)], [TWIG, TWIG, TWIG + .3], flat=.8)
 
     for sx in (1, -1):
         def p(x, y, z):
             return (sx * x, y, z)
-        end = p(M - 7, M - 7, -3.2)
-        low_end = p(M - 10, M - 10, -6)
-        root = p(28, 25, -20)
-        far = p(43, 15, -1) if sx > 0 else p(41, 15, -1)
-        # Two upper branches, one on each side of the arm, and a root below.
-        s.limb([far, p(57, 39, -2), end], [BRANCH + .4, BRANCH - .1, BRANCH + .5], k=BLEND, flat=1.25)
-        s.limb([p(6, 26, -1), p(35, 59, -2), end], [BRANCH + .5, BRANCH - .1, BRANCH + .5], k=BLEND, flat=1.25)
-        s.limb([p(28, 24, 0), p(28, 25, -12), root], [4.4, 4, ROOT + .6], k=BLEND, flat=1.2)
-        s.limb([root, p(50, 52, -24), low_end], [ROOT + .6, ROOT - .4, ROOT], k=BLEND, flat=1.2)
-        # Twigs that tie them into triangles.
-        knot = p(43, 44, -18.5)
-        s.limb([p(48, 32, -2), p(46, 40, -10), knot], [TWIG, TWIG - .1, TWIG], k=5)
-        s.limb([p(30, 48, -2), p(37, 48, -10), knot], [TWIG, TWIG - .1, TWIG], k=5)
-        s.limb([p(47, 32, -2), p(40, 38, -1), p(31, 47, -2)], [TWIG, TWIG - .1, TWIG], k=5)
-        s.limb([p(60, 49, -2.5), p(58, 55, -9), p(60, 60, -15)], [TWIG, TWIG - .1, TWIG], k=5)
-        s.limb([p(47, 62, -2.5), p(53, 60, -9), p(60, 60, -15)], [TWIG, TWIG - .1, TWIG], k=5)
-        # Legs: an open loop, so a hard landing bends it instead of the arm.
-        s.limb([p(59, 58, -17), p(71, 69, -23), p(74, 74, FOOT + 2)], [ROOT, LEG, LEG + .5], k=BLEND)
-        s.limb([p(78, 78, -7), p(81, 81, -24), p(74, 74, FOOT + 3)], [ROOT, LEG - .2, LEG], k=BLEND)
-    # Three branches rise to hold the laser scanner.
-    s.limb([(-24, 23, -1), (-21, 30, 10), (-8.6, 25.4, 22)], [BRANCH, TWIG, TWIG + .4], k=5)
-    s.limb([(7, 26.5, -1), (4, 31, 10), (-8.6, 25.4, 22)], [BRANCH, TWIG, TWIG + .4], k=5)
-    s.limb([(31, 9, 3), (32, 4, 13), (24.5, 0, 22)], [BRANCH, TWIG, TWIG + .4], k=5)
-    frames.nose(s, TWIG)
+        end, low_end = p(M - 6, M - 6, -4.6), p(M - 9, M - 9, -7)
+        root = p(30, 27, -19)
+        far = p(36, 21, -2) if sx > 0 else p(37, 18, -2)
+        # An arm: two branches above, one root below.
+        limb([far, p(56, 38, -3.6), end], [BRANCH + .2, BRANCH - .2, BRANCH], flat=1.2)
+        limb([p(12, 29, -2), p(37, 58, -3.6), end], [BRANCH + .2, BRANCH - .2, BRANCH], flat=1.2)
+        limb([p(30, 27, -6), p(30, 27, -14), root], [3.8, 3.6, ROOT + .3])
+        limb([root, p(50, 51, -23), low_end], [ROOT + .3, ROOT - .2, ROOT], flat=1.15)
+        # Twigs that tie the three together.
+        limb([p(48, 34, -3), p(48, 44, -9), p(45, 45, -18)], [TWIG, TWIG, TWIG + .2])
+        limb([p(33, 47, -3), p(42, 48, -9), p(45, 45, -18)], [TWIG, TWIG, TWIG + .2])
+        limb([p(63, 55, -4), p(63, 61, -9), p(61, 61, -15.5)], [TWIG, TWIG, TWIG + .1])
+        limb([p(54, 64, -4), p(60, 63, -9), p(61, 61, -15.5)], [TWIG, TWIG, TWIG + .1])
+        # Legs: open loops.
+        limb([p(60, 60, -16), p(72, 70, -24), p(75, 75, FOOT)], [ROOT, LEG, LEG + .5])
+        limb([p(79, 79, -8), p(83, 83, -24), p(75, 75, FOOT)], [ROOT, LEG, LEG + .5])
+    # Three stems rise to hold the laser scanner.
+    limb([(-24, 26, -3), (-22, 32, 11), (-8.6, 24.6, 26)], [BRANCH, TWIG + .1, 3.9])
+    limb([(8, 28, -3), (5, 33, 11), (-8.6, 24.6, 26)], [BRANCH, TWIG + .1, 3.9])
+    limb([(32, 0, 8), (33, 0, 16), (24, 0, 26)], [BRANCH + .6, TWIG + .5, 3.9])
+    # Brow for the camera, chin for the depth sensor.
+    limb([(32, 13, 5), (35.5, 11, 8), (39.4, 10.5, 8), (39.4, 10.5, 25)], [BRANCH, 3, 3.2, 3.2])
+    limb([(33, 25, -5), (51.4, 34, -6.5), (51.4, 14, -5.8), (51.4, 0, -5.8)], [BRANCH, TWIG + .3, 3.2, 3.2])
 
-    # Fixing points.
+
+def grow(step=1.0):
+    s = Shape(step)
+    branches(s)
+    # Seats for the parts. Each is a little too tall, and is trimmed flat below.
     for sx in (1, -1):
-        s.disc(sx * M, M, -MOTOR_PAD, 0, 10, k=5)
-        s.disc(sx * 15.25, 15.25, -2, 3.5, 4.4, k=3)
-        s.limb([(sx * 56, 40, 0), (sx * 57, 41, 0)], [2.2, 2.2], n=1, k=3)
+        s.disc(sx * M, M, -MOTOR_PAD - .5, 3, 10.4, k=BLEND)
+        s.disc(sx * 15.25, 15.25, -3, 6, 5, k=BLEND)
     for x in (-87.5, -29.5):
-        s.disc(x, 11.5, -2, 4, 3.6, k=3)
+        s.disc(x, 11.5, -3, 7, 4.4, k=BLEND)
     for x in (-62.15, -37.85):
-        s.disc(x, 6, -5.2, 0, 3, k=3)
-    s.disc(23.3, 0, 20.5, 26, 4, k=4)
-    s.disc(-8.62, 23.4, 20.5, 26, 4, k=4)
-    for z in (9.4, 21.9):
-        s.block((38.6, 7.5, z - 3), (42.8, 13.5, z + 3), k=3)
-    s.block((50.5, 3.2, -9.4), (54.6, 9.4, -2.5), k=3)
+        s.disc(x, 6, -8, 1, 3.8, k=BLEND)
+    for x, y in ((23.7, 0), (-8.62, 23.9)):
+        s.disc(x, y, 19.5, 30, 4.9, k=BLEND)
+    s.soften(SOFT)
 
-    frames.clear(s)
-    # Deeper seats for the brass threads. They stop short of the battery.
+    # Room for every part, with softly rounded edges.
+    g, k = frames.GAP, 2.5
+    for lo, hi in (((-28.5 - g, -30, -60), (46.5 + g, 18.5 + g, -2)),                 # battery, slides in from below
+                   ((-21 - g, -30, 3), (21 + g, 21 + g, 12.6 + g)),                   # board B
+                   ((-19 - g, -30, 13.6), (19 + g, 19 + g, 22.2 + g)),                # board A
+                   ((-91 - g, -30, 1), (-26 + g, 7, 5)),                              # under board C
+                   ((-94, -30, 4), (-26 + g, 16 + g, 40)),                            # board C and Pi
+                   ((-64.65 - g, -30, -40), (-35.35 + g, 8.5 + g, -5.22)),            # position sensor
+                   ((-55, -30, -6), (-45, 7.8, -1.9)),
+                   ((42.85, -30, -.4), (90, 12.5 + g, 60)),                           # camera
+                   ((40 - g, -30, 0), (44, 11.5 + g, 7)),
+                   ((54.7, -30, -40), (90, 8.9 + g, -2.2)),                           # depth sensor
+                   ((-40, -30, 26), (40, 60, 60)),                                    # laser scanner
+                   ((-9.5, 14, -30), (9.5, 23.4, 9))):                                # battery strap
+        s.block(lo, hi, r=.8, cut=True, k=k)
     for sx in (1, -1):
-        s.disc(sx * 15.25, 15.25, -1, 5, INSERT_M3 / 2, cut=True, k=.3)
+        s.disc(sx * M, M, 0, 13, 15.4, cut=True, k=k)                                 # motor
+        s.disc(sx * M, M, 12, 60, 66.3, cut=True, k=k)                                # propeller
+
+    # Exact flat seats: the rounding above lowers small ones a little.
+    for sx in (1, -1):
+        s.disc(sx * M, M, -MOTOR_PAD, 0, 9.4, k=.2)
+        s.disc(sx * 15.25, 15.25, -1.5, 3, 4.1, k=.2)
     for x in (-87.5, -29.5):
-        s.disc(x, 11.5, -.6, 5, INSERT_M25 / 2, cut=True, k=.3)
+        s.disc(x, 11.5, -1.5, 4, 3.5, k=.2)
+    for x, y in ((23.5, 0), (-8.62, 23.6)):
+        s.disc(x, y, 23.4, 26, 3.9, k=.2)
+
+    # Screw holes come last and stay crisp.
+    def hole(x, y, z0, z1, d):
+        s.disc(x, y, z0, z1, d / 2, cut=True, k=.3)
+    turn = DIM["bought_parts"]["motor"]["holes"]["degrees_from_wires"]
+    for sx in (1, -1):
+        base = np.degrees(np.arctan2(-1, -sx)) + turn
+        hole(sx * M, M, -30, 2, 5.6)
+        for i in range(4):
+            a = np.radians(base + 90 * i)
+            x, y = sx * M + 6 * np.cos(a), M + 6 * np.sin(a)
+            hole(x, y, -30, 2, FREE + .1)
+            hole(x, y, -30, -MOTOR_PAD, 4.4)                                          # screw head
+        hole(sx * 15.25, 15.25, -1, 6, INSERT_M3)
+    for x in (-87.5, -29.5):
+        hole(x, 11.5, -.6, 6, INSERT_M25)
+    for x in (-62.15, -37.85):
+        hole(x, 6, -8, 3, FREE)
     for x, y in ((23.3, 0), (-8.62, 23.4)):
-        s.disc(x, y, 21.8, 27, INSERT_M2 / 2, cut=True, k=.3)
-    for z in (9.4, 21.9):
-        s.tunnel_x(10.5, z, 34, 44, FREE / 2)
-    s.tunnel_x(6.35, -5.84, 48, 56, FREE / 2)
+        hole(x, y, 21.8, 28, INSERT_M2)
+    for z in (9.36, 21.86):
+        s.tunnel_x(10.5, z, 32, 46, FREE / 2, k=.3)
+    s.tunnel_x(6.35, -5.84, 46, 58, FREE / 2, k=.3)
     s.f = np.maximum(s.f, FOOT - s.axes[2].reshape(1, 1, -1))
     lab, n = ndimage.label(s.f < 0)
     size = np.bincount(lab.ravel())
     size[0] = 0
     for i in range(1, n + 1):
-        if size[i] < 60:
+        if size[i] < 60 / step**3:
             s.f[lab == i] = 1
     return s
 
@@ -133,13 +186,17 @@ def thinnest(f):
 
 
 def main():
+    if "--check" not in sys.argv:
+        fine = grow(FINE)
+        np.savez(os.path.join(HERE, "..", "concepts", "out", "fine.npz"), f=fine.f.astype(np.float16), h=FINE)
+        v, t = mesh(*fine.full())
+        write_stl(os.path.join(HERE, "frame_full.stl"), v, t)
+        print("made frame_full.stl, %d triangles" % len(t))
+    if "--draw" in sys.argv:
+        return
     s = grow()
     f, axes = s.full()
     v, t, hang = printing(f, axes)
-    write_stl(os.path.join(HERE, "frame_full.stl"), v, t)
-    print("made frame_full.stl, %d triangles" % len(t))
-    if "--quick" in sys.argv:
-        return
     from measure import measure
     r = measure(s)
     r["thinnest"] = thinnest(f)

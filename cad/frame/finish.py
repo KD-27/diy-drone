@@ -16,10 +16,10 @@ def clean(m):
 
 
 print("RESULT full detail: %d triangles, %s" % (full, "clean" if clean(m) else "NOT CLEAN"))
-for amount in (0.72, 0.6, 0.4, 0):
+for amount in (0.6, 0.45, 0.3, 0):
     s = m.copy()
     if amount:
-        s.decimate(0.04, amount)
+        s.decimate(0.01, amount)
     if clean(s):
         break
 good = clean(s) and abs(s.Volume / volume - 1) < 0.005

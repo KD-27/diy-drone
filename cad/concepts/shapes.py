@@ -4,6 +4,8 @@ A shape is a 3D grid of distances to its surface (negative inside). Only the
 left half (y >= 0) is stored, because the drone is the same on both sides.
 """
 import numpy as np
+from scipy.interpolate import PchipInterpolator
+from scipy.ndimage import gaussian_filter, map_coordinates
 
 STEP = 1.0                                   # grid spacing in mm
 LOW, HIGH = (-164, 0, -44), (164, 164, 34)   # x, y, z limits of the grid
@@ -42,7 +44,7 @@ class Shape:
         self.f[s] = np.maximum(a, b) + h * h * k / 4
 
     # --- forms -----------------------------------------------------------
-    def limb(self, points, radii, k=6.0, flat=1.0, n=10, cut=False):
+    def limb(self, points, radii, k=6.0, flat=1.0, n=10, cut=False, ease=False):
         """A smooth limb through 2 to 4 control points, with changing thickness.
 
         flat < 1 makes it lower than it is wide, > 1 taller than it is wide.
@@ -55,7 +57,8 @@ class Shape:
             if p.shape[0] == 1:
                 break
         c = p[0]
-        r = np.interp(t, np.linspace(0, 1, len(radii)), radii)
+        knots = np.linspace(0, 1, len(radii))
+        r = PchipInterpolator(knots, radii)(t) if ease and len(radii) > 2 else np.interp(t, knots, radii)
         rm = r.max() * max(1, flat)
 
         def dist(x, y, z):
@@ -97,6 +100,13 @@ class Shape:
         self.add((x - radius - wide, y - radius - wide, z - tall), (x + radius + wide, y + radius + wide, z + tall),
                  lambda X, Y, Z: (np.sqrt(((np.sqrt((X - x)**2 + (Y - y)**2) - radius) / wide)**2
                                           + ((Z - z) / tall)**2) - 1) * min(wide, tall), k)
+
+    def soften(self, size, grow=0.0):
+        """Iron out every bump smaller than about twice this size (mm)."""
+        half = self.f
+        pad = int(4 * size / self.h) + 1
+        both = np.concatenate([half[:, pad:0:-1], half], 1)          # the mirrored half counts too
+        self.f = gaussian_filter(both, size / self.h, truncate=3.0)[:, pad:] - np.float32(grow)
 
     # --- results ---------------------------------------------------------
     def full(self):
@@ -170,7 +180,14 @@ def mesh(f, axes):
     used = count > 0
     idx = np.full(n, -1, np.int64)
     idx[used] = np.arange(used.sum())
-    v = (total[used] / count[used][:, None] + np.stack([g[used] for g in grid], 1)) * h + org
+    at = (total[used] / count[used][:, None] + np.stack([g[used] for g in grid], 1)).astype(np.float64)
+    # Slide every point onto the exact surface, so the grid leaves no pattern.
+    home, slope = at.copy(), np.gradient(f)
+    for _ in range(3):
+        d = map_coordinates(f, at.T, order=1)
+        g = np.stack([map_coordinates(q, at.T, order=1) for q in slope], 1)
+        at -= d[:, None] * g / np.maximum((g * g).sum(1), .05 * h * h)[:, None]
+        at = np.clip(at, home - .45, home + .45)
     tris = []
     for ax in range(3):
         o = [(ax + 1) % 3, (ax + 2) % 3]
@@ -193,7 +210,18 @@ def mesh(f, axes):
             if flip:
                 q.reverse()
             tris += [np.stack([q[0], q[1], q[2]], 1), np.stack([q[0], q[2], q[3]], 1)]
-    return v, np.concatenate(tris)
+    tris = np.concatenate(tris)
+    # Space the points evenly along the surface, so the triangles don't zigzag.
+    a, b = np.concatenate([tris[:, [0, 1]], tris[:, [1, 2]], tris[:, [2, 0]]]).T
+    near = np.maximum(np.bincount(a, minlength=len(at)), 1)[:, None]
+    for _ in range(6):
+        g = np.stack([map_coordinates(q, at.T, order=1) for q in slope], 1)
+        g /= np.maximum(np.linalg.norm(g, axis=1, keepdims=True), 1e-6)
+        pull = np.stack([np.bincount(a, at[b, i], len(at)) for i in range(3)], 1) / near - at
+        at += .5 * (pull - g * (g * pull).sum(1, keepdims=True))
+        at -= (map_coordinates(f, at.T, order=1) / h)[:, None] * g * .8
+        at = np.clip(at, home - .7, home + .7)
+    return at * h + org, tris
 
 
 def write_stl(path, v, t):
