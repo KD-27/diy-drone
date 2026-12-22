@@ -43,6 +43,14 @@ Prices are for one drone, before shipping and import tax. They leave out a batte
 - **Laser scanner:** 47 g, against 110 g for the similarly priced RPLIDAR C1.
 - **Onboard computer:** much cheaper and lighter than a Raspberry Pi 4, whose price rose sharply in 2026.
 
+## Sensor connections
+
+| Part | Size | Power | Connection | ArduPilot |
+|---|---|---|---|---|
+| LD19 scanner | 54 × 46.3 × 34.8 mm | 5 V, 180 mA | Serial, 230400 baud | `PRX1_TYPE` 16 (LD06 driver) |
+| MTF-01 position sensor | 29.3 × 17 × 14.5 mm | 5 V, 100 mA | Serial, 115200 baud | [Supported](https://ardupilot.org/copter/docs/common-mtf-01.html) |
+| Camera | Not confirmed | Not confirmed | Raspberry Pi Zero camera cable | Not needed, the computer reads it |
+
 ## How sure are we?
 
 | Figure | Confidence |
@@ -57,6 +65,7 @@ Prices are for one drone, before shipping and import tax. They leave out a batte
 
 - [ ] The Raspberry Pi Zero 2 W has only 512 MB of memory. Check that it can map, plan and find the marker at the same time. Fallback: Raspberry Pi 4.
 - [x] ArduPilot documents the LD06 scanner. The LD19 should work with the same setting: [LDROBOT's driver](https://github.com/ldrobotSensorTeam/ldlidar_stl_ros2) treats both alike, and [ArduPilot's driver](https://github.com/ArduPilot/ardupilot/blob/master/libraries/AP_Proximity/AP_Proximity_LD06.cpp) expects the same data format. Not tested on hardware.
+- [ ] The camera's shop page gives no size or power use. Find a drawing, or choose a camera that has one.
 - [ ] The STM32H743 processor was low in stock for factory assembly (64 left). Check again before designing board A.
 
 ## Limits this sets for the boards
