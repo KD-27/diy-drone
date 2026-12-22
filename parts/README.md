@@ -60,6 +60,34 @@ Prices are for one drone, before shipping and import tax. They leave out a batte
 | Camera | 25 × 24 × 11.5 mm | From the computer. We allow 300 mA, as no figure is published | Raspberry Pi Zero camera cable | Not needed, the computer reads it |
 | Radio receiver | 13 × 11 × 3 mm | 5 V. Current to be confirmed | Serial (CRSF) to board A | Supported by ArduPilot |
 
+## Can the small computer cope?
+
+Yes, on paper. [computer_check.py](computer_check.py) runs simple versions of the three heavy jobs on a laptop, then scales the times to the Zero 2 W. It assumes the Zero 2 W is 10 times slower. Three comparisons gave 7 to 9 times: [published scores](https://github.com/ThomasKaiser/sbc-bench/blob/master/Results.md) for encryption, memory copying and file compression.
+
+| Job | How often | Share of one core |
+|---|---|---|
+| Mapping and position | 5 times a second | about 65% |
+| Route planning | Once a second | about 50% |
+| Marker search, 640 × 480 picture | Twice a second | about 90% |
+| **Total** | | **about 205% of 400%** (four cores) |
+
+| Memory | Amount |
+|---|---|
+| Usable on the Zero 2 W | [about 417 MB](https://docs.printercow.com/guide/32bit-vs-64bit.html) |
+| Operating system, no desktop | about 125 MB |
+| Our programs, split in two | about 130 MB |
+| Camera software | 80 MB (our allowance, not measured) |
+| **Left over** | **about 80 MB** |
+
+This leaves room for the camera, depth sensor and exploring, but not for waste. So the autonomy must:
+
+- run on Raspberry Pi OS Lite, without a desktop
+- keep to the rates above, and run as no more than two Python programs
+- use small camera pictures, 640 × 480 for the marker search
+- have a small heatsink and airflow, planned into the frame
+
+If a real Zero 2 W turns out slower, the first step is searching for the marker once a second. The fallback is a Raspberry Pi 4, which would change board C, the frame and the budget.
+
 ## How sure are we?
 
 | Figure | Confidence |
@@ -72,7 +100,7 @@ Prices are for one drone, before shipping and import tax. They leave out a batte
 
 ## Open questions
 
-- [ ] The Raspberry Pi Zero 2 W has only 512 MB of memory. Check that it can map, plan and find the marker at the same time. Fallback: Raspberry Pi 4.
+- [x] The Raspberry Pi Zero 2 W should be able to map, plan and find the marker at the same time. See [the check](#can-the-small-computer-cope) above. Not tested on a real one.
 - [x] ArduPilot documents the LD06 scanner. The LD19 should work with the same setting: [LDROBOT's driver](https://github.com/ldrobotSensorTeam/ldlidar_stl_ros2) treats both alike, and [ArduPilot's driver](https://github.com/ArduPilot/ardupilot/blob/master/libraries/AP_Proximity/AP_Proximity_LD06.cpp) expects the same data format. Not tested on hardware.
 - [ ] The STM32H743 processor was low in stock for factory assembly (64 left). Check again before designing board A.
 
