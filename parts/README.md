@@ -1,0 +1,67 @@
+# Parts, weight and cost
+
+Chosen on 22 December 2026. The numbers come from [parts.csv](parts.csv). After changing a part, run `python parts/budget.py` to refresh this page.
+
+<!-- budget start -->
+| Result | Value |
+|---|---|
+| Take-off weight | 586 g (limit 800 g) |
+| Thrust per motor | about 619 g at 14 A |
+| Thrust to weight | 4.2 : 1 |
+| Hover power | 93 W, 6.3 A |
+| Hover time | about 11 minutes |
+| Bought parts | $329 |
+| Three custom boards | $250 (estimate) |
+| **Total** | **$579, about LKR 193,000** (target $600) |
+
+| Item | Part | Qty | Weight | Cost | Price is |
+|---|---|---|---|---|---|
+| Motors | [EMAX ECO II 2004 2400KV](https://shop.emax-usa.com/products/eco-ii-2004-brushless-motor-choose-kv) | 4 | 73.6 g | $53.60 | listed |
+| Propellers | [Gemfan Hurricane SL 5125 3-blade 1.5 mm shaft (set of 4)](https://www.getfpv.com/propellers/mini-quad-propellers/gemfan-hurricane-sl-5125-3-blade-propeller-1-5mm-shaft-set-of-4.html) | 1 | 11.2 g | $5.49 | listed |
+| Spare propellers | [Second set of 4 (not fitted)](https://www.getfpv.com/propellers/mini-quad-propellers/gemfan-hurricane-sl-5125-3-blade-propeller-1-5mm-shaft-set-of-4.html) | 1 | 0 g | $5.49 | listed |
+| Battery | [CNHL Black Series 4S 1500 mAh 100C XT60](https://www.racedayquads.com/products/cnhl-black-series-14-8v-4s-1500mah-100c-lipo-battery-xt60) | 1 | 183 g | $17.49 | listed |
+| Laser scanner | [LDROBOT LD19 (12 m)](https://waveshare.com/dtof-lidar-ld19.htm) | 1 | 47 g | $95.99 | listed |
+| Optical flow and height sensor | [MicoAir MTF-01 (8 m)](https://rcdrone.top/products/mtf-01-micoair-optical-flow-lidar-sensor) | 1 | 4.5 g | $42.80 | listed |
+| Onboard computer | [Raspberry Pi Zero 2 W](https://www.raspberrypi.com/products/raspberry-pi-zero-2-w/) | 1 | 11 g | $15.00 | launch price |
+| Camera | [Raspberry Pi Zero 5 MP camera](https://www.waveshare.com/rpi-zero-v1.3-camera.htm) | 1 | 5 g | $13.99 | listed |
+| Memory card | microSD 32 GB | 1 | 0.5 g | $8.00 | estimate |
+| Radio receiver | ExpressLRS receiver (manual override) | 1 | 2 g | $13.00 | estimate |
+| Wiring and hardware | XT60 lead, wire, screws, standoffs, straps, buzzer | 1 | 43 g | $15.00 | estimate |
+| Frame | Carbon fibre plates cut to order | 1 | 110 g | $35.00 | estimate |
+| Printed parts | Guards, sensor and battery mounts | 1 | 45 g | $8.00 | estimate |
+| Board A | Flight controller | 1 | 12 g | $100.00 | estimate |
+| Board B | Motor drivers | 1 | 18 g | $100.00 | estimate |
+| Board C | Power and sensors | 1 | 20 g | $50.00 | estimate |
+<!-- budget end -->
+
+Prices are for one drone, before shipping and import tax. They leave out a battery charger, a radio transmitter and tools. "Listed" means a shop price seen on the date above. "Estimate" means our own guess, to be replaced with a real quote.
+
+## Why these parts
+
+- **Motors:** they need far less current than the usual 5-inch racing motors (about 14 A instead of about 40 A), which makes our motor driver board smaller, cooler and cheaper. They weigh about half as much.
+- **Propellers:** the same model EMAX used in the test our thrust figure is based on. Their 1.5 mm centre hole matches the motor shaft.
+- **Laser scanner:** 47 g, against 110 g for the similarly priced RPLIDAR C1.
+- **Onboard computer:** much cheaper and lighter than a Raspberry Pi 4, whose price rose sharply in 2026.
+
+## How sure are we?
+
+| Figure | Confidence |
+|---|---|
+| Thrust and motor current | Calculated from EMAX's test of the 2000KV version at 24 V, not measured on ours |
+| Hover time | Rough. Guards and a worn battery will reduce it |
+| Motor weight | EMAX's 16.4 g, plus 2 g allowed for wires |
+| Frame, guards, board and wiring weights | Targets, until the FreeCAD and KiCad designs exist |
+| Custom boards | Rough cost of one set from a small order. The first order will cost more in total, as factories make at least five of each |
+
+## Open questions
+
+- [ ] The Raspberry Pi Zero 2 W has only 512 MB of memory. Check that it can map, plan and find the marker at the same time. Fallback: Raspberry Pi 4.
+- [ ] ArduPilot documents the LD06 scanner. Confirm that the LD19 works with the same setting.
+- [ ] The STM32H743 processor was low in stock for factory assembly (64 left). Check again before designing board A.
+
+## Limits this sets for the boards
+
+| Board | Requirement |
+|---|---|
+| B. Motor drivers | 4S battery, 20 A continuous and 30 A short peak per motor |
+| C. Power and sensors | 4S input with a 60 A continuous path to board B. 5 V supply for the computer, scanner and sensors, 3 A or more |
