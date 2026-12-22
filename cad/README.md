@@ -1,8 +1,13 @@
 # 3D design
 
-![The bought parts and our three boards in place, without a frame](layout.png)
+![The frame with and without its parts](frame/frame.png)
 
-Everything the frame has to carry, in its planned position. The frame itself comes next.
+- [`frame/`](frame/README.md): our 3D-printed frame
+- `drone.FCStd`: the whole drone together, for FreeCAD
+- `parts/`: the bought parts
+- `concepts/`: the four shapes we compared, and the tools that draw and measure them
+
+![The bought parts and our three boards in place, without a frame](layout.png)
 
 ## Bought parts
 
