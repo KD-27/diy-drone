@@ -6,7 +6,7 @@ An open-source 250 mm drone that explores indoor spaces without GPS, avoids obst
 
 ## Status
 
-Specifications are agreed and the main parts are chosen: about 636 g, 10 minutes of hover time and $596 per drone (all estimates). The board sizes and layout are fixed. Next up: designing our own organic frame.
+Specifications are agreed and the main parts are chosen: about 636 g, 10 minutes of hover time and $596 per drone (all estimates). The board sizes and layout are fixed. The bought parts are drawn in 3D and fit together. Next up: designing our own organic frame.
 
 See [SPEC.md](SPEC.md) for the full specification, and [ROADMAP.md](ROADMAP.md) for progress.
 
@@ -15,7 +15,7 @@ See [SPEC.md](SPEC.md) for the full specification, and [ROADMAP.md](ROADMAP.md) 
 | Folder | Contents | Tool |
 |---|---|---|
 | [`parts/`](parts/README.md) | Parts list, weight and cost | Python |
-| `cad/` | Frame: 3D-printed version (main) and carbon fibre version | FreeCAD |
+| [`cad/`](cad/README.md) | 3D models of the bought parts. Next, the frame: 3D-printed version (main) and carbon fibre version | FreeCAD |
 | [`pcb/`](pcb/README.md) | Flight controller, motor driver, and power and sensor boards | KiCad |
 | `sim/` | Physics model and test rooms | MuJoCo |
 | `firmware/` | ArduPilot and motor driver configuration | ArduPilot, AM32 |
@@ -23,4 +23,4 @@ See [SPEC.md](SPEC.md) for the full specification, and [ROADMAP.md](ROADMAP.md) 
 
 ## Licences
 
-Code is under the [MIT licence](LICENSE). Hardware designs will be released under CERN-OHL-P-2.0, with the licence text added alongside the first design files. Changes to ArduPilot or AM32 stay under GPLv3.
+Code is under the [MIT licence](LICENSE). Hardware designs are under [CERN-OHL-P-2.0](cad/LICENSE). Changes to ArduPilot or AM32 stay under GPLv3.

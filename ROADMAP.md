@@ -9,7 +9,7 @@ We work through the milestones in order, without fixed deadlines. This page reco
 |---|---|---|---|---|
 | 0 | Specs agreed | Done | 2026-12-22 | 2026-12-22 |
 | 1 | Parts and layout | Done | 2026-12-22 | 2026-12-22 |
-| 2 | Frame in FreeCAD | Next | | |
+| 2 | Frame in FreeCAD | In progress | 2026-12-22 | |
 | 3 | Board C: power and sensors | Planned | | |
 | 4 | Board A: flight controller | Planned | | |
 | 5 | Board B: motor drivers | Planned | | |
@@ -28,3 +28,4 @@ We work through the milestones in order, without fixed deadlines. This page reco
 ## Log
 
 - **2026-12-22:** Project started. Goal, size, sensors, boards and milestones agreed. Main parts chosen: about 636 g and $596 per drone. Added remote control and a forward depth sensor. Board sizes and layout fixed. The frame will be our own organic design, 3D printed. Checked that the onboard computer should cope. Milestone 1 finished.
+- **2026-12-23:** Milestone 2 started. Drew exact 3D models of every bought part and checked that they fit together.
