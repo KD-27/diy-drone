@@ -1,0 +1,22 @@
+# Private or unrelated local files
+user-path-backup.txt
+quadruped_*
+.claude/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# FreeCAD and KiCad temporary files
+*.FCBak
+*.FCStd1
+*-backups/
+*.kicad_prl
+fp-info-cache
+~*.lck
+_autosave-*
+
+# Windows
+desktop.ini
+Thumbs.db
