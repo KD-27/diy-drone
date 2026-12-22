@@ -5,14 +5,14 @@ Chosen on 22 December 2026. The numbers come from [parts.csv](parts.csv). After 
 <!-- budget start -->
 | Result | Value |
 |---|---|
-| Take-off weight | 586 g (limit 800 g) |
+| Take-off weight | 636 g (limit 800 g) |
 | Thrust per motor | about 619 g at 14 A |
-| Thrust to weight | 4.2 : 1 |
-| Hover power | 93 W, 6.3 A |
-| Hover time | about 11 minutes |
-| Bought parts | $329 |
+| Thrust to weight | 3.9 : 1 |
+| Hover power | 104 W, 7.1 A |
+| Hover time | about 10 minutes |
+| Bought parts | $346 |
 | Three custom boards | $250 (estimate) |
-| **Total** | **$579, about LKR 193,000** (target $600) |
+| **Total** | **$596, about LKR 198,000** (target $600) |
 
 | Item | Part | Qty | Weight | Cost | Price is |
 |---|---|---|---|---|---|
@@ -23,18 +23,20 @@ Chosen on 22 December 2026. The numbers come from [parts.csv](parts.csv). After 
 | Laser scanner | [LDROBOT LD19 (12 m)](https://waveshare.com/dtof-lidar-ld19.htm) | 1 | 47 g | $95.99 | listed |
 | Optical flow and height sensor | [MicoAir MTF-01 (8 m)](https://rcdrone.top/products/mtf-01-micoair-optical-flow-lidar-sensor) | 1 | 4.5 g | $42.80 | listed |
 | Onboard computer | [Raspberry Pi Zero 2 W](https://www.raspberrypi.com/products/raspberry-pi-zero-2-w/) | 1 | 11 g | $15.00 | launch price |
-| Camera | [Raspberry Pi Zero 5 MP camera](https://www.waveshare.com/rpi-zero-v1.3-camera.htm) | 1 | 5 g | $13.99 | listed |
+| Camera | [Raspberry Pi Camera Module 3](https://www.raspberrypi.com/products/camera-module-3/) | 1 | 4 g | $25.00 | listed |
+| Camera cable | Raspberry Pi Zero camera cable (short) | 1 | 1 g | $2.00 | estimate |
+| Forward depth sensor | [Pololu VL53L5CX 8x8 time-of-flight board](https://www.pololu.com/product/3417) | 1 | 0.5 g | $19.95 | listed |
 | Memory card | microSD 32 GB | 1 | 0.5 g | $8.00 | estimate |
-| Radio receiver | ExpressLRS receiver (manual override) | 1 | 2 g | $13.00 | estimate |
+| Radio receiver | [RadioMaster RP1 V2 ExpressLRS 2.4 GHz](https://amainhobbies.com/radiomaster-rp1-v2-expresslrs-elrs-2.4ghz-nano-receiver-rm-hp0157.rx-rp1-v2/p1587084) | 1 | 2.2 g | $19.99 | listed |
 | Wiring and hardware | XT60 lead, wire, screws, standoffs, straps, buzzer | 1 | 43 g | $15.00 | estimate |
-| Frame | Carbon fibre plates cut to order | 1 | 110 g | $35.00 | estimate |
+| Frame | Our own 3D-printed organic frame | 1 | 160 g | $12.00 | estimate |
 | Printed parts | Guards, sensor and battery mounts | 1 | 45 g | $8.00 | estimate |
 | Board A | Flight controller | 1 | 12 g | $100.00 | estimate |
 | Board B | Motor drivers | 1 | 18 g | $100.00 | estimate |
 | Board C | Power and sensors | 1 | 20 g | $50.00 | estimate |
 <!-- budget end -->
 
-Prices are for one drone, before shipping and import tax. They leave out a battery charger, a radio transmitter and tools. "Listed" means a shop price seen on the date above. "Estimate" means our own guess, to be replaced with a real quote.
+Prices are for one drone, before shipping and import tax. They leave out a battery charger, a handheld radio transmitter (about $65) and tools. "Listed" means a shop price seen on the date above. "Estimate" means our own guess, to be replaced with a real quote.
 
 ## Why these parts
 
@@ -43,6 +45,21 @@ Prices are for one drone, before shipping and import tax. They leave out a batte
 - **Laser scanner:** 47 g, against 110 g for the similarly priced RPLIDAR C1.
 - **Onboard computer:** much cheaper and lighter than a Raspberry Pi 4, whose price rose sharply in 2026.
 
+- **Forward depth sensor:** the laser scanner only sees one flat slice, so it misses tabletops, lamps and low chairs. This time-of-flight sensor measures an 8 × 8 grid of distances ahead, up to 4 m. The scanner stays flat, because tilting it would aim its only slice at the floor.
+- **Camera:** it has official drawings and a 3D model, so we can design around it precisely.
+- **3D-printed frame:** cheaper than cut carbon fibre, and it allows a curved, organic shape. It keeps the drone under the cost target.
+- **No separate FPV camera:** it would have taken the drone over the cost target.
+
+## Sensor connections
+
+| Part | Size | Power | Connection | ArduPilot |
+|---|---|---|---|---|
+| LD19 scanner | 54 × 46.3 × 34.8 mm | 5 V, 180 mA | Serial, 230400 baud | `PRX1_TYPE` 16 (LD06 driver) |
+| MTF-01 position sensor | 29.3 × 17 × 14.5 mm | 5 V, 100 mA | Serial, 115200 baud | [Supported](https://ardupilot.org/copter/docs/common-mtf-01.html) |
+| Depth sensor | 13 × 18 × 3 mm | 5 V, 100 mA (150 mA peak) | I²C to the computer | Not needed, the computer reads it |
+| Camera | 25 × 24 × 11.5 mm | From the computer. We allow 300 mA, as no figure is published | Raspberry Pi Zero camera cable | Not needed, the computer reads it |
+| Radio receiver | 13 × 11 × 3 mm | 5 V. Current to be confirmed | Serial (CRSF) to board A | Supported by ArduPilot |
+
 ## How sure are we?
 
 | Figure | Confidence |
@@ -50,18 +67,18 @@ Prices are for one drone, before shipping and import tax. They leave out a batte
 | Thrust and motor current | Calculated from EMAX's test of the 2000KV version at 24 V, not measured on ours |
 | Hover time | Rough. Guards and a worn battery will reduce it |
 | Motor weight | EMAX's 16.4 g, plus 2 g allowed for wires |
-| Frame, guards, board and wiring weights | Targets, until the FreeCAD and KiCad designs exist |
+| Frame, guards, board and wiring weights | Targets. A printed frame is heavier than carbon fibre and may flex more. These stand until the FreeCAD and KiCad designs exist |
 | Custom boards | Rough cost of one set from a small order. The first order will cost more in total, as factories make at least five of each |
 
 ## Open questions
 
 - [ ] The Raspberry Pi Zero 2 W has only 512 MB of memory. Check that it can map, plan and find the marker at the same time. Fallback: Raspberry Pi 4.
-- [ ] ArduPilot documents the LD06 scanner. Confirm that the LD19 works with the same setting.
+- [x] ArduPilot documents the LD06 scanner. The LD19 should work with the same setting: [LDROBOT's driver](https://github.com/ldrobotSensorTeam/ldlidar_stl_ros2) treats both alike, and [ArduPilot's driver](https://github.com/ArduPilot/ardupilot/blob/master/libraries/AP_Proximity/AP_Proximity_LD06.cpp) expects the same data format. Not tested on hardware.
 - [ ] The STM32H743 processor was low in stock for factory assembly (64 left). Check again before designing board A.
 
 ## Limits this sets for the boards
 
 | Board | Requirement |
 |---|---|
-| B. Motor drivers | 4S battery, 20 A continuous and 30 A short peak per motor |
-| C. Power and sensors | 4S input with a 60 A continuous path to board B. 5 V supply for the computer, scanner and sensors, 3 A or more |
+| B. Motor drivers | 4S battery input, 20 A continuous and 30 A short peak per motor, battery current measurement |
+| C. Power and sensors | 4S input. 5 V supply for the computer, scanner and sensors, 3 A or more |

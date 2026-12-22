@@ -1,4 +1,4 @@
-# DIY Drone: Specification v1.1
+# DIY Drone: Specification v1.3
 
 **Status:** approved 22 December 2026. Simulation project: not flight-tested.
 
@@ -15,19 +15,33 @@ Figures marked * are estimates.
 | Layout | 4 motors in an X, 250 mm motor to motor (diagonal) |
 | Propellers | 5 inch, with guards |
 | Overall width | About 395 mm across the diagonal, guards included* |
-| Take-off weight | About 586 g*, limit 800 g |
+| Take-off weight | About 636 g*, limit 800 g |
 | Motors | EMAX ECO II 2004 2400KV |
 | Thrust | About 6 N (619 g) per motor*, roughly 4 times the drone's weight in total |
 | Battery | 4S LiPo, 14.8 V, 1500 mAh |
-| Hover time | About 11 minutes* |
+| Hover time | About 10 minutes* |
 | Indoor speed | 1 m/s normal, 2 m/s limit |
-| Frame | Main: carbon fibre plates with 3D-printed mounts. Alternative: fully 3D printed |
+| Frame | Our own organic design. Main: fully 3D printed. Alternative: carbon fibre plates with 3D-printed parts |
+| Control | Autonomous, or flown by radio remote control |
+
+### Frame design
+
+The frame is designed from scratch with an organic, one-of-a-kind shape. The shape has to earn its place, so each version is checked for:
+
+- strength and stiffness, including hard landings
+- weight and balance
+- airflow under the propellers
+- vibration reaching the motion sensor
+- cooling for the motor drivers and computer
+- a clear view for the scanner, camera and position sensor
+- protection for people, propellers and electronics
+- how easily it can be cut, printed, assembled and repaired
 
 ### Parts, weight and cost
 
 The chosen parts, full weight budget and cost are in [parts/README.md](parts/README.md). Cost target: under $600 for one drone, before shipping and import tax.
 
-The fully printed frame will be heavier. It gets its own budget during the CAD stage.
+The budget is for the main, 3D-printed version. The carbon fibre version gets its own budget during the CAD stage.
 
 ## Sensors
 
@@ -36,16 +50,30 @@ The fully printed frame will be heavier. It gets its own budget during the CAD s
 | IMU | Tilt and rotation |
 | Barometer | Rough height |
 | Downward optical flow and distance sensor (MicoAir MTF-01) | Position hold and height without GPS |
-| 360° laser scanner (LDROBOT LD19) | Obstacles and mapping |
-| Forward camera | Finding the AprilTag marker |
+| 360° laser scanner (LDROBOT LD19), mounted flat | Obstacles and mapping |
+| Forward time-of-flight depth sensor (VL53L5CX) | Obstacles above and below the scanner's flat view |
+| Forward camera (Raspberry Pi Camera Module 3) | Finding the AprilTag marker |
+
+## Remote control
+
+A 2.4 GHz ExpressLRS radio link lets a person fly the drone or take over from the autonomy.
+
+- One switch chooses between manual, assisted (holds its position) and autonomous flight.
+- The pilot can take over at any moment.
+- If the radio signal is lost, the drone lands.
+- The simulation can be flown the same way, with a USB game controller or a radio transmitter plugged in by USB.
+
+There is no live video link for the pilot.
 
 ## Electronics: three boards
 
 | Board | Job | Starting point |
 |---|---|---|
 | A. Flight controller | Runs ArduPilot, holds the IMU and barometer | STM32H743 processor |
-| B. Motor drivers | Drives four motors | 20 A per motor continuous, 30 A short peak, AM32 open-source firmware |
-| C. Power and sensors | Battery input, 5 V supplies, current sensing, connectors for the sensors and computer | - |
+| B. Motor drivers | Main battery input, drives four motors, measures battery current | 20 A per motor continuous, 30 A short peak, AM32 open-source firmware |
+| C. Power and sensors | 5 V supplies, connectors for the sensors and computer | - |
+
+Sizes, mounting holes and layout are in [pcb/README.md](pcb/README.md).
 
 Design order: C, then A, then B (easiest to hardest). Each board has its own review. If B proves unsafe or impractical, a ready-made motor driver board must be able to replace it, so A and B connect through a common 8-pin motor driver connector.
 

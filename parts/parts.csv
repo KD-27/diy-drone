@@ -6,11 +6,13 @@ Battery,CNHL Black Series 4S 1500 mAh 100C XT60,1,183,17.49,listed,https://www.r
 Laser scanner,LDROBOT LD19 (12 m),1,47,95.99,listed,https://waveshare.com/dtof-lidar-ld19.htm
 Optical flow and height sensor,MicoAir MTF-01 (8 m),1,4.5,42.80,listed,https://rcdrone.top/products/mtf-01-micoair-optical-flow-lidar-sensor
 Onboard computer,Raspberry Pi Zero 2 W,1,11,15.00,launch price,https://www.raspberrypi.com/products/raspberry-pi-zero-2-w/
-Camera,Raspberry Pi Zero 5 MP camera,1,5,13.99,listed,https://www.waveshare.com/rpi-zero-v1.3-camera.htm
+Camera,Raspberry Pi Camera Module 3,1,4,25.00,listed,https://www.raspberrypi.com/products/camera-module-3/
+Camera cable,Raspberry Pi Zero camera cable (short),1,1,2.00,estimate,
+Forward depth sensor,Pololu VL53L5CX 8x8 time-of-flight board,1,0.5,19.95,listed,https://www.pololu.com/product/3417
 Memory card,microSD 32 GB,1,0.5,8.00,estimate,
-Radio receiver,ExpressLRS receiver (manual override),1,2,13.00,estimate,
+Radio receiver,RadioMaster RP1 V2 ExpressLRS 2.4 GHz,1,2.2,19.99,listed,https://amainhobbies.com/radiomaster-rp1-v2-expresslrs-elrs-2.4ghz-nano-receiver-rm-hp0157.rx-rp1-v2/p1587084
 Wiring and hardware,"XT60 lead, wire, screws, standoffs, straps, buzzer",1,43,15.00,estimate,
-Frame,Carbon fibre plates cut to order,1,110,35.00,estimate,
+Frame,Our own 3D-printed organic frame,1,160,12.00,estimate,
 Printed parts,"Guards, sensor and battery mounts",1,45,8.00,estimate,
 Board A,Flight controller,1,12,100.00,estimate,
 Board B,Motor drivers,1,18,100.00,estimate,
