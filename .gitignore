@@ -26,3 +26,5 @@ cad/concepts/out/
 cad/frame/frame_full.stl
 cad/frame/results.json
 cad/guards/out/
+pcb/*/out/
+pcb/*/fp-info-cache
