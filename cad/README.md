@@ -45,3 +45,10 @@ Where we found a 3D model, we measured it in FreeCAD and compared it with the ma
 ## Licence
 
 [CERN-OHL-P-2.0](LICENSE).
+
+## Our own parts
+
+- [The printed frame](frame/README.md)
+- [Propeller guards](guards/README.md)
+- [The carbon fibre alternative](carbon/README.md)
+- [Weight and shapes for the simulation](export/README.md)
