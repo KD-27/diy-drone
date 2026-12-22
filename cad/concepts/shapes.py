@@ -13,9 +13,11 @@ REACH = 14.0                                 # how far a form can blend
 
 
 class Shape:
+    low, high = LOW, HIGH
+
     def __init__(self, step=STEP):
         self.h = step
-        self.axes = [np.arange(a, b + step / 2, step, dtype=np.float32) for a, b in zip(LOW, HIGH)]
+        self.axes = [np.arange(a, b + step / 2, step, dtype=np.float32) for a, b in zip(self.low, self.high)]
         self.f = np.full([len(a) for a in self.axes], 20.0, np.float32)
 
     def _window(self, lo, hi, reach=REACH):

@@ -15,7 +15,7 @@ import numpy as np
 from scipy import ndimage
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "concepts"))
+sys.path[:0] = [os.path.join(HERE, "..", "concepts"), os.path.join(HERE, "..", "guards")]
 import frames  # noqa: E402
 from frames import DIM, M  # noqa: E402
 from shapes import Shape, mesh, write_stl  # noqa: E402
@@ -30,7 +30,8 @@ SOFT = 2.2            # how strongly the whole form is smoothed
 LEG = 2.9             # half thickness of the legs
 FINE = 0.7            # detail of the finished surface
 FOOT = -42.0          # feet end here; the battery ends at -37
-MOTOR_PAD = 4.0       # with M2 x 6 mm screws, 2 mm goes into the motor
+SEAT = -2.0           # top of the motor pad; the guard's 2 mm plate sits on it
+MOTOR_PAD = 4.0       # with the guard and M2 x 8 mm screws, 2 mm goes into the motor
 INSERT_M3 = 4.0       # hole for a melted-in brass thread, M3
 INSERT_M25 = 3.5      # the same for M2.5
 INSERT_M2 = 3.2       # the same for M2
@@ -62,7 +63,7 @@ def branches(s):
     for sx in (1, -1):
         def p(x, y, z):
             return (sx * x, y, z)
-        end, low_end = p(M - 6, M - 6, -4.6), p(M - 9, M - 9, -7)
+        end, low_end = p(M - 6, M - 6, SEAT - 4.4), p(M - 9, M - 9, SEAT - 6.6)
         root = p(30, 27, -19)
         far = p(36, 21, -2) if sx > 0 else p(37, 18, -2)
         # An arm: two branches above, one root below.
@@ -87,12 +88,28 @@ def branches(s):
     limb([(33, 25, -5), (51.4, 34, -6.5), (51.4, 14, -5.8), (51.4, 0, -5.8)], [BRANCH, TWIG + .3, 3.2, 3.2])
 
 
+def room_for_guard(s, gap=.3):
+    """Leave a close-fitting space for the propeller guard's hub and stems."""
+    from guard import grow as guard
+    f, axes = guard()
+    h = axes[0][1] - axes[0][0]
+    for sx in (1, -1):
+        lo, hi = (sx * M - 48, M - 48, -14), (sx * M + 48, M + 48, 12)
+        w, (x, y, z) = s._window(lo, hi, 0)
+        x, y = x - sx * M, y - M
+        u, v = (sx * x + y) / np.sqrt(2), (sx * y - x) / np.sqrt(2)
+        q = np.broadcast_arrays((u - axes[0][0]) / h, (v - axes[1][0]) / h, (z - axes[2][0]) / h)
+        g = ndimage.map_coordinates(f, np.array(q), order=1, mode="nearest") - gap
+        g[np.broadcast_to(np.hypot(x, y), g.shape) < 11] = 9                         # the seat itself stays flat
+        s.f[w] = np.maximum(s.f[w], -g)
+
+
 def grow(step=1.0):
     s = Shape(step)
     branches(s)
     # Seats for the parts. Each is a little too tall, and is trimmed flat below.
     for sx in (1, -1):
-        s.disc(sx * M, M, -MOTOR_PAD - .5, 3, 10.4, k=BLEND)
+        s.disc(sx * M, M, SEAT - MOTOR_PAD - .5, 1, 10.4, k=BLEND)
         s.disc(sx * 15.25, 15.25, -3, 6, 5, k=BLEND)
     for x in (-87.5, -29.5):
         s.disc(x, 11.5, -3, 7, 4.4, k=BLEND)
@@ -118,12 +135,12 @@ def grow(step=1.0):
                    ((-9.5, 14, -30), (9.5, 23.4, 9))):                                # battery strap
         s.block(lo, hi, r=.8, cut=True, k=k)
     for sx in (1, -1):
-        s.disc(sx * M, M, 0, 13, 15.4, cut=True, k=k)                                 # motor
+        s.disc(sx * M, M, SEAT, 13, 15.4, cut=True, k=k)                                # motor
         s.disc(sx * M, M, 12, 60, 66.3, cut=True, k=k)                                # propeller
 
     # Exact flat seats: the rounding above lowers small ones a little.
     for sx in (1, -1):
-        s.disc(sx * M, M, -MOTOR_PAD, 0, 9.4, k=.2)
+        s.disc(sx * M, M, SEAT - MOTOR_PAD, SEAT, 9.4, k=.2)
         s.disc(sx * 15.25, 15.25, -1.5, 3, 4.1, k=.2)
     for x in (-87.5, -29.5):
         s.disc(x, 11.5, -1.5, 4, 3.5, k=.2)
@@ -133,15 +150,15 @@ def grow(step=1.0):
     # Screw holes come last and stay crisp.
     def hole(x, y, z0, z1, d):
         s.disc(x, y, z0, z1, d / 2, cut=True, k=.3)
-    turn = DIM["bought_parts"]["motor"]["holes"]["degrees_from_wires"]
+    room_for_guard(s)
     for sx in (1, -1):
-        base = np.degrees(np.arctan2(-1, -sx)) + turn
+        base = 45 + np.degrees(np.arctan2(-1, -sx))                                    # same on every arm
         hole(sx * M, M, -30, 2, 5.6)
         for i in range(4):
             a = np.radians(base + 90 * i)
             x, y = sx * M + 6 * np.cos(a), M + 6 * np.sin(a)
             hole(x, y, -30, 2, FREE + .1)
-            hole(x, y, -30, -MOTOR_PAD, 4.4)                                          # screw head
+            hole(x, y, -30, SEAT - MOTOR_PAD, 4.4)                                          # screw head
         hole(sx * 15.25, 15.25, -1, 6, INSERT_M3)
     for x in (-87.5, -29.5):
         hole(x, 11.5, -.6, 6, INSERT_M25)

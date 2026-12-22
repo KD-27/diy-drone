@@ -11,7 +11,7 @@ from scipy.ndimage import map_coordinates
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, "..", "concepts")]
-from frame import DIM, FREE, INSERT_M2, INSERT_M25, INSERT_M3, M  # noqa: E402
+from frame import FREE, INSERT_M2, INSERT_M25, INSERT_M3, M, SEAT  # noqa: E402
 from shapes import LOW  # noqa: E402
 
 raw = np.fromfile(os.path.join(HERE, "frame.stl"), np.dtype([("n", "<f4", 3), ("p", "<f4", (3, 3)), ("a", "<u2")]), offset=84)
@@ -46,15 +46,14 @@ def seat(axis, centre, r0, r1, near, way):
     return (mid[use, axis].mean(), np.ptp(mid[use, axis])) if use.any() else (99, 99)
 
 
-turn = DIM["bought_parts"]["motor"]["holes"]["degrees_from_wires"]
 holes, seats = [], []
 for sx in (1, -1):
     for sy in (1, -1):
-        base = np.degrees(np.arctan2(-1, -sx)) + turn
+        base = np.degrees(np.arctan2(-1, -sx)) + 45
         for i in range(4):
             a = np.radians(base + 90 * i)
-            holes.append(("motor", FREE + .1, bore(2, (sx * M + 6 * np.cos(a), sy * (M + 6 * np.sin(a))), -3.3, -.7, FREE + .1)))
-        seats.append(("motor", 0, *seat(2, (sx * M, sy * M), 3.6, 8.4, 0, 1)))
+            holes.append(("motor", FREE + .1, bore(2, (sx * M + 6 * np.cos(a), sy * (M + 6 * np.sin(a))), SEAT - 3.3, SEAT - .7, FREE + .1)))
+        seats.append(("motor", SEAT, *seat(2, (sx * M, sy * M), 3.6, 8.4, SEAT, 1)))
         holes.append(("board stack", INSERT_M3, bore(2, (sx * 15.25, sy * 15.25), 0, 2.3, INSERT_M3)))
         seats.append(("board stack", 3, *seat(2, (sx * 15.25, sy * 15.25), 2.4, 3.4, 3, 1)))
 for sy in (1, -1):

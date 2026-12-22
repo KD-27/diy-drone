@@ -27,14 +27,14 @@ The first version had lumps where branches met, ripples along the arms and rough
 
 | Rule | Result |
 |---|---|
-| Strength | Holds a flat landing of up to about 124 g, and both front motors hitting a wall at up to about 123 g |
+| Strength | Holds a flat landing of up to about 124 g, and both front motors hitting a wall at up to about 124 g |
 | Stiffness | Arms bend 0.39 mm at full power and shake at about 130 times a second. We asked for at least 100, to stay clear of the flight controller's own corrections |
 | Weight and balance | About 143 g if printed solid, against a 160 g allowance. Balanced within 2.5 mm of the centre |
 | Airflow | Covers 8% of the propellers' area. The propellers clear it by 11 mm |
 | Vibration | The flight controller sits on rubber grommets |
 | Cooling | The body is open above, below and at the sides of the motor drivers and computer |
 | Sensor views | Nothing in front of the scanner, camera, depth sensor or position sensor |
-| Protection | Feet keep the battery 5 mm off the ground. Guards are still to come |
+| Protection | Feet keep the battery 5 mm off the ground. The [guards](../guards/README.md) cover the propellers' sides |
 | Printing | Fits a 220 mm printer. About 16% of the surface needs support |
 
 **These are calculations, not tests.** They treat the plastic as solid PETG that is equally strong in every direction, with 25 MPa as a careful limit between printed layers. A finer calculation changed the results by about 6%. Nothing has been printed yet.
@@ -49,7 +49,7 @@ The first version had lumps where branches met, ripples along the arms and rough
 
 | Where | Screw |
 |---|---|
-| Motors, from below | M2 × 6 mm, 4 each. Longer ones could damage the motor |
+| Motors and [guards](../guards/README.md), from below | M2 × 8 mm, 4 each. Longer ones could damage the motor |
 | Board stack | M3 into brass threads melted into the frame |
 | Board C and Raspberry Pi | M2.5 into brass threads |
 | Laser scanner | M2 into brass threads |
