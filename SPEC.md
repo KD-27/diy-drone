@@ -1,4 +1,4 @@
-# DIY Drone: Specification v1.0
+# DIY Drone: Specification v1.1
 
 **Status:** approved 22 December 2026. Simulation project: not flight-tested.
 
@@ -8,35 +8,24 @@ An open-source 250 mm drone that explores an unknown indoor space without GPS, a
 
 ## Drone
 
-Figures marked * are estimates until real parts are chosen.
+Figures marked * are estimates.
 
 | Item | Specification |
 |---|---|
 | Layout | 4 motors in an X, 250 mm motor to motor (diagonal) |
 | Propellers | 5 inch, with guards |
 | Overall width | About 395 mm across the diagonal, guards included* |
-| Take-off weight | About 715 g*, limit 800 g |
-| Thrust | About 9 N per motor*, roughly 5 times the drone's weight in total |
+| Take-off weight | About 586 g*, limit 800 g |
+| Motors | EMAX ECO II 2004 2400KV |
+| Thrust | About 6 N (619 g) per motor*, roughly 4 times the drone's weight in total |
 | Battery | 4S LiPo, 14.8 V, 1500 mAh |
-| Hover time | About 9 minutes* |
+| Hover time | About 11 minutes* |
 | Indoor speed | 1 m/s normal, 2 m/s limit |
 | Frame | Main: carbon fibre plates with 3D-printed mounts. Alternative: fully 3D printed |
 
-### Weight budget*
+### Parts, weight and cost
 
-| Part | Grams |
-|---|---|
-| Frame and mounts | 130 |
-| Propeller guards | 50 |
-| Motors (4) | 132 |
-| Propellers (4) | 16 |
-| Battery | 185 |
-| Three circuit boards | 55 |
-| Onboard computer | 46 |
-| Laser scanner | 47 |
-| Camera and optical flow sensor | 9 |
-| Wiring and screws | 45 |
-| **Total** | **715** |
+The chosen parts, full weight budget and cost are in [parts/README.md](parts/README.md). Cost target: under $600 for one drone, before shipping and import tax.
 
 The fully printed frame will be heavier. It gets its own budget during the CAD stage.
 
@@ -46,8 +35,8 @@ The fully printed frame will be heavier. It gets its own budget during the CAD s
 |---|---|
 | IMU | Tilt and rotation |
 | Barometer | Rough height |
-| Downward optical flow and distance sensor | Position hold and height without GPS |
-| 360° laser scanner | Obstacles and mapping |
+| Downward optical flow and distance sensor (MicoAir MTF-01) | Position hold and height without GPS |
+| 360° laser scanner (LDROBOT LD19) | Obstacles and mapping |
 | Forward camera | Finding the AprilTag marker |
 
 ## Electronics: three boards
@@ -55,7 +44,7 @@ The fully printed frame will be heavier. It gets its own budget during the CAD s
 | Board | Job | Starting point |
 |---|---|---|
 | A. Flight controller | Runs ArduPilot, holds the IMU and barometer | STM32H743 processor |
-| B. Motor drivers | Drives four motors | 35 A per motor target*, AM32 open-source firmware |
+| B. Motor drivers | Drives four motors | 20 A per motor continuous, 30 A short peak, AM32 open-source firmware |
 | C. Power and sensors | Battery input, 5 V supplies, current sensing, connectors for the sensors and computer | - |
 
 Design order: C, then A, then B (easiest to hardest). Each board has its own review. If B proves unsafe or impractical, a ready-made motor driver board must be able to replace it, so A and B connect through a common 8-pin motor driver connector.

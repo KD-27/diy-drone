@@ -1,0 +1,17 @@
+item,part,qty,grams_each,usd_each,price_basis,source
+Motors,EMAX ECO II 2004 2400KV,4,18.4,13.40,listed,https://shop.emax-usa.com/products/eco-ii-2004-brushless-motor-choose-kv
+Propellers,Gemfan Hurricane SL 5125 3-blade 1.5 mm shaft (set of 4),1,11.2,5.49,listed,https://www.getfpv.com/propellers/mini-quad-propellers/gemfan-hurricane-sl-5125-3-blade-propeller-1-5mm-shaft-set-of-4.html
+Spare propellers,Second set of 4 (not fitted),1,0,5.49,listed,https://www.getfpv.com/propellers/mini-quad-propellers/gemfan-hurricane-sl-5125-3-blade-propeller-1-5mm-shaft-set-of-4.html
+Battery,CNHL Black Series 4S 1500 mAh 100C XT60,1,183,17.49,listed,https://www.racedayquads.com/products/cnhl-black-series-14-8v-4s-1500mah-100c-lipo-battery-xt60
+Laser scanner,LDROBOT LD19 (12 m),1,47,95.99,listed,https://waveshare.com/dtof-lidar-ld19.htm
+Optical flow and height sensor,MicoAir MTF-01 (8 m),1,4.5,42.80,listed,https://rcdrone.top/products/mtf-01-micoair-optical-flow-lidar-sensor
+Onboard computer,Raspberry Pi Zero 2 W,1,11,15.00,launch price,https://www.raspberrypi.com/products/raspberry-pi-zero-2-w/
+Camera,Raspberry Pi Zero 5 MP camera,1,5,13.99,listed,https://www.waveshare.com/rpi-zero-v1.3-camera.htm
+Memory card,microSD 32 GB,1,0.5,8.00,estimate,
+Radio receiver,ExpressLRS receiver (manual override),1,2,13.00,estimate,
+Wiring and hardware,"XT60 lead, wire, screws, standoffs, straps, buzzer",1,43,15.00,estimate,
+Frame,Carbon fibre plates cut to order,1,110,35.00,estimate,
+Printed parts,"Guards, sensor and battery mounts",1,45,8.00,estimate,
+Board A,Flight controller,1,12,100.00,estimate,
+Board B,Motor drivers,1,18,100.00,estimate,
+Board C,Power and sensors,1,20,50.00,estimate,

@@ -8,7 +8,7 @@ We work through the milestones in order, without fixed deadlines. This page reco
 | # | Milestone | Status | Started | Finished |
 |---|---|---|---|---|
 | 0 | Specs agreed | Done | 2026-12-22 | 2026-12-22 |
-| 1 | Parts and layout | Next | | |
+| 1 | Parts and layout | In progress | 2026-12-22 | |
 | 2 | Frame in FreeCAD | Planned | | |
 | 3 | Board C: power and sensors | Planned | | |
 | 4 | Board A: flight controller | Planned | | |
@@ -27,4 +27,4 @@ We work through the milestones in order, without fixed deadlines. This page reco
 
 ## Log
 
-- **2026-12-22:** Project started. Goal, size, sensors, boards and milestones agreed.
+- **2026-12-22:** Project started. Goal, size, sensors, boards and milestones agreed. Main parts chosen: about 586 g and $579 per drone.
