@@ -19,7 +19,7 @@ All boards are 1.6 mm thick.
 
 The scanner sits flat with a clear view all round. The nose position keeps the propeller guards out of the depth sensor's view. The camera sees wider, so the guards will show at both sides of its picture.
 
-The parts are about 98 mm tall in total. Every part stays at least 4 mm clear of the propeller guards.
+The parts are about 98 mm tall in total. Every part stays at least 3.5 mm clear of the propeller guards; the closest is the Raspberry Pi's USB sockets.
 
 ## Why
 

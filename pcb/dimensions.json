@@ -23,8 +23,15 @@
                         "holes": {"pattern": [24.3, 12], "diameter": 2.5}},
     "camera": {"name": "Raspberry Pi Camera Module 3", "size": [11.5, 25, 24], "position": [46, 0, 0],
                "holes": {"pattern": [21, 12.5], "diameter": 2.2}, "facing": "forward"},
-    "depth_sensor": {"name": "Pololu VL53L5CX", "size": [3, 18, 13], "position": [56, 0, -16], "facing": "forward"}
+    "depth_sensor": {"name": "Pololu VL53L5CX", "size": [3, 18, 13], "position": [56, 0, -16], "facing": "forward"},
+    "motor": {"name": "EMAX ECO II 2004", "diameter": 24.7, "body_height": 14.7, "shaft_above_body": 4.5, "shaft_diameter": 1.5,
+              "holes": {"circle_diameter": 12, "count": 4, "diameter": 2.0, "thread": "M2", "degrees_from_wires": 35.6,
+                        "note": "12 mm is measured across the centre, so neighbouring holes are 8.49 mm apart"},
+              "centres": [[88.4, 88.4], [88.4, -88.4], [-88.4, 88.4], [-88.4, -88.4]]},
+    "propeller": {"name": "Gemfan Hurricane SL 5125", "diameter": 129.54, "pitch": 63.5, "blades": 3, "hub_thickness": 5.5},
+    "receiver": {"name": "RadioMaster RP1 V2", "size": [13, 11, 3], "antenna_length": 65}
   },
   "scanner_plate": {"z": 24, "thickness": 2},
-  "main_plate_thickness": 2
+  "main_plate_thickness": 2,
+  "guard_outer_radius": 69
 }
