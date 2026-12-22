@@ -1,0 +1,18 @@
+# Extra settings when a person flies. The three-way switch is channel 5:
+# down = manual (you hold the angle and power), middle = assisted (holds its place when you let go), up = autonomy
+FLTMODE_CH 5
+FLTMODE1 0
+FLTMODE2 0
+FLTMODE3 5
+FLTMODE4 5
+FLTMODE5 4
+FLTMODE6 4
+FS_THR_ENABLE 3
+FS_THR_VALUE 975
+LOIT_SPEED_MS 1.0
+LOIT_ACC_MAX_M 1.5
+LOIT_BRK_ACC_M 1.0
+LOIT_BRK_DELAY 0.3
+PILOT_SPD_UP 0.6
+PILOT_SPD_DN 0.4
+RC7_OPTION 0
