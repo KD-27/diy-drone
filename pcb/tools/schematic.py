@@ -109,7 +109,7 @@ def pins_of(sym):
 class Board:
     def __init__(self, folder, name, title, paper="A3"):
         self.dir, self.name, self.title, self.paper = folder, name, title, paper
-        self.parts, self.syms, self.notes = [], {}, []
+        self.parts, self.syms, self.notes, self.side = [], {}, [], None    # side: a group with one tall part, drawn in its own column on the right
 
     def symbol(self, name, left, right):
         """left and right are strings like '1 VIN power_in, 2 GND power_in'."""
@@ -182,8 +182,14 @@ class Board:
         x0, y, x = 20.0, 34.0, 20.0
         row_h = 0
         groups = list(dict.fromkeys(p["group"] for p in self.parts))
+        full = W
+        if self.side:
+            groups = [g for g in groups if g != self.side] + [self.side]
+            W -= 115
         for g in groups:
-            if x > W * .55:
+            if g == self.side:
+                W, x, y, row_h = full, full - 115, 34.0, 0
+            elif x > W * .7:
                 x, y, row_h = x0, y + row_h + 9, 0
             text(g, x, y - 4, 2.5)
             for p in [p for p in self.parts if p["group"] == g] + ([None] if g == groups[0] else []):
@@ -237,7 +243,7 @@ class Board:
                                       ["stroke", ["width", "0"], ["type", "default"]], ["uuid", q(uid(self.name, p["ref"], "w", n))]])
                         label(net, ax + dx, ay + dy, {0: 180, 180: 0, 90: 270, 270: 90}[a])
             x += 10
-        x, y = x0, H - 22 - 5 * len(self.notes)
+        x, y = x0, H - 32 - 5 * len(self.notes)
         for i, net in enumerate(flags):
             fx, fy = snap(x + i * 16), snap(y)
             s = ["symbol", ["lib_id", q("drone:PWR_FLAG")], ["at", "%.2f" % fx, "%.2f" % fy, "0"], ["unit", "1"], ["exclude_from_sim", "no"], ["in_bom", "no"], ["on_board", "yes"], ["dnp", "no"], ["uuid", q(uid(self.name, "flag", net))],

@@ -11,8 +11,8 @@ We work through the milestones in order, without fixed deadlines. This page reco
 | 1 | Parts and layout | Done | 2026-12-22 | 2026-12-22 |
 | 2 | Frame in FreeCAD | Done | 2026-12-22 | 2026-12-23 |
 | 3 | Board C: power and sensors | Done | 2026-12-23 | 2026-12-23 |
-| 4 | Board A: flight controller | In progress | 2026-12-23 | |
-| 5 | Board B: motor drivers | Planned | | |
+| 4 | Board A: flight controller | Done | 2026-12-23 | 2026-12-23 |
+| 5 | Board B: motor drivers | In progress | 2026-12-23 | |
 | 6 | First flight | Planned | | |
 | 7 | ArduPilot connected | Planned | | |
 | 8 | Autonomy | Planned | | |
@@ -28,4 +28,4 @@ We work through the milestones in order, without fixed deadlines. This page reco
 ## Log
 
 - **2026-12-22:** Project started. Goal, size, sensors, boards and milestones agreed. Main parts chosen: about 636 g and $596 per drone. Added remote control and a forward depth sensor. Board sizes and layout fixed. The frame will be our own organic design, 3D printed. Checked that the onboard computer should cope. Milestone 1 finished.
-- **2026-12-23:** Milestone 2 started. Drew exact 3D models of every bought part and checked that they fit together. Compared four organic frame shapes, chose the tree-like one and designed it in detail. Added propeller guards woven like vines and a carbon fibre alternative, checked the strength of both frames, and exported weight, balance and files for printing and cutting. Milestone 2 finished. Designed board C (power and sensors); it passes KiCad's checks. Milestone 3 finished.
+- **2026-12-23:** Milestone 2 started. Drew exact 3D models of every bought part and checked that they fit together. Compared four organic frame shapes, chose the tree-like one and designed it in detail. Added propeller guards woven like vines and a carbon fibre alternative, checked the strength of both frames, and exported weight, balance and files for printing and cutting. Milestone 2 finished. Designed board C (power and sensors); it passes KiCad's checks. Milestone 3 finished. Designed board A (flight controller); it passes KiCad's checks and ArduPilot compiles for it. Milestone 4 finished.
