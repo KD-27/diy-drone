@@ -1,0 +1,30 @@
+name: Board A firmware
+on:
+  push:
+    paths: ["firmware/ardupilot/**", ".github/workflows/firmware.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: ardupilot/ardupilot-dev-chibios:latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: drone}
+      - name: Get ArduPilot
+        run: git clone -q --depth 1 --branch Copter-4.7.3 --recurse-submodules --shallow-submodules https://github.com/ArduPilot/ardupilot ardupilot
+      - name: Compile
+        working-directory: ardupilot
+        run: |
+          git config --global --add safe.directory '*'
+          cp -r ../drone/firmware/ardupilot/DIYDroneA libraries/AP_HAL_ChibiOS/hwdef/
+          python3 Tools/scripts/build_bootloaders.py DIYDroneA
+          ./waf configure --board DIYDroneA
+          ./waf copter
+          ls -l build/DIYDroneA/bin
+      - uses: actions/upload-artifact@v4
+        with:
+          name: board-a-firmware
+          path: ardupilot/build/DIYDroneA/bin/*.apj

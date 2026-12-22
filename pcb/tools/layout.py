@@ -213,6 +213,7 @@ def stitch(b, grid=2.2, net="/GND"):
                 bores.append((p.GetPosition(), p.GetDrillSizeX() / 2 + FromMM(r + .25)))
     own = [z for z in b.Zones() if z.GetNetname() == net]
     other = [z for z in b.Zones() if z.GetNetname() != net and z.GetLayer() in (pcbnew.F_Cu, pcbnew.B_Cu)]
+    other += [z for f in b.GetFootprints() for z in f.Zones() if z.GetIsRuleArea() and z.GetDoNotAllowVias()]
     n = b.FindNet(net)
     w, h, rad = P.SIZE
     outer = [z for z in own if z.GetLayer() in (pcbnew.F_Cu, pcbnew.B_Cu)]
