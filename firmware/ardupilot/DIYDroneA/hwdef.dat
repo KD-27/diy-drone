@@ -3,8 +3,8 @@
 
 MCU STM32H7xx STM32H743xx
 
-# Our own number, outside the range ArduPilot reserves (1000 to 19999).
-APJ_BOARD_ID 29743
+# Our own number (29743), outside the range ArduPilot reserves. The build adds it to board_types.txt.
+APJ_BOARD_ID AP_HW_DIYDRONEA
 
 OSCILLATOR_HZ 8000000
 FLASH_SIZE_KB 2048
