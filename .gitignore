@@ -28,3 +28,4 @@ cad/frame/results.json
 cad/guards/out/
 pcb/*/out/
 pcb/*/fp-info-cache
+sim/out/
