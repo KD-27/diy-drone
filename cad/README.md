@@ -24,7 +24,7 @@ Where we found a 3D model, we measured it in FreeCAD and compared it with the ma
 | Laser scanner, LDROBOT LD19 | [LDROBOT's, from Waveshare](https://www.waveshare.com/wiki/DTOF_LIDAR_LD19) | Outline and holes match. 3.5 mm short, so we use the drawing's 34.8 mm | Not stated |
 | Position sensor, MicoAir MTF-01 | [GrabCAD, by ROBOFUSION](https://grabcad.com/library/mtf_01_optical-flow-lidra-sensor-1), linked by the maker | Outline and holes match. 0.3 mm short, so we use the drawing's 14.5 mm | Not stated |
 | Raspberry Pi Zero 2 W | [GrabCAD, by Tuấn Quang](https://grabcad.com/library/raspberry-pi-zero-2-w-celebrating-20-000-downloads-1) | Board and holes match | Not stated |
-| Raspberry Pi Camera Module 3 | [The maker's](https://www.raspberrypi.com/documentation/accessories/camera.html) | Outline and holes match. 1.25 mm too thin, so we use the listed 11.5 mm | Not stated |
+| Raspberry Pi Camera Module 3 | [The maker's](https://www.raspberrypi.com/documentation/accessories/camera.html) | Outline and holes match. 1.25 mm too thin, so we use the listed 11.5 mm | Raspberry Pi's documentation is CC BY-SA 4.0, but it doesn't say whether that covers the 3D model |
 | Depth sensor, Pololu VL53L5CX | [The maker's](https://www.pololu.com/product/3417/resources) | Matches | Not stated |
 | Propeller, Gemfan SL 5125 | None found | Diameter, pitch and hub thickness from the shop listing. **Hub width and blade shape are estimates** | |
 | Battery, CNHL 4S 1500 mAh | Not needed, drawn as a block | Listed size. Wires and plug not drawn | |
