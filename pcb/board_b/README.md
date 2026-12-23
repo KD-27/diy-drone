@@ -28,7 +28,7 @@ All parts were in JLCPCB's parts library on 23 December 2026.
 | Current for each motor | 3.9 A at hover, 14 A at full throttle | 34 A with good cooling |
 | Total battery current | 7.1 A at hover, 56 A at full throttle | Measuring resistor 3 W, uses 3.1 W at 56 A |
 
-The spike margin is thin: 1 V. The 470 µF capacitor in the assembly steps below is what keeps spikes low, so it is not optional.
+The spike margin is thin: 1 V. The 470 µF capacitor listed under Connections is what keeps spikes low, so it is not optional.
 
 ## Heat
 
