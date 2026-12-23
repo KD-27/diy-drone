@@ -10,7 +10,7 @@ In simulation, the drone flies whole missions by itself: it explored 30 out of 3
 
 ![A simulated mission: the room on the left, the drone's own map on the right](sim/mission.gif)
 
-The frame, the propeller guards and two of the three circuit boards are designed. The motor driver board is in progress. By our estimates it hovers for 10 minutes, costs $596 and weighs 617 g.
+The frame, the propeller guards and all three circuit boards are designed. Nothing has been built yet. By our estimates it hovers for 10 minutes, costs $596 and weighs 617 g.
 
 ![The drone's frame, grown like tree branches around the parts](cad/frame/frame.png)
 

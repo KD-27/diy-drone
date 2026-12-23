@@ -1,6 +1,6 @@
 # Circuit boards
 
-**Designed so far:** [board C, power and sensors](board_c/README.md), and [board A, flight controller](board_a/README.md).
+**All three are designed:** [A, flight controller](board_a/README.md), [B, motor drivers](board_b/README.md) and [C, power and sensors](board_c/README.md). None has been built.
 
 Sizes and positions agreed on 22 December 2026, before the frame and boards are drawn. [dimensions.json](dimensions.json) holds the exact numbers that both FreeCAD and KiCad must use.
 

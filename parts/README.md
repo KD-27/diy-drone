@@ -28,7 +28,7 @@ Chosen on 22 December 2026. The numbers come from [parts.csv](parts.csv). After 
 | Forward depth sensor | [Pololu VL53L5CX 8x8 time-of-flight board](https://www.pololu.com/product/3417) | 1 | 0.5 g | $19.95 | listed |
 | Memory card | microSD 32 GB | 1 | 0.5 g | $8.00 | estimate |
 | Radio receiver | [RadioMaster RP1 V2 ExpressLRS 2.4 GHz](https://amainhobbies.com/radiomaster-rp1-v2-expresslrs-elrs-2.4ghz-nano-receiver-rm-hp0157.rx-rp1-v2/p1587084) | 1 | 2.2 g | $19.99 | listed |
-| Wiring and hardware | XT60 lead, wire, screws, standoffs, straps, buzzer | 1 | 43 g | $15.00 | estimate |
+| Wiring and hardware | XT60 lead, wire, screws, standoffs, straps, buzzer, 4 mm rubber feet | 1 | 43 g | $15.00 | estimate |
 | Frame | Our own 3D-printed organic frame | 1 | 160 g | $12.00 | estimate |
 | Printed parts | Guards, sensor and battery mounts | 1 | 45 g | $8.00 | estimate |
 | Board A | Flight controller | 1 | 12 g | $100.00 | estimate |
