@@ -46,7 +46,7 @@ def project():
     path = os.path.join(DIR, NAME + ".kicad_pro")
     with open(path) as f:
         d = json.load(f)
-    rules = {"min_clearance": .1, "min_track_width": .1, "min_via_diameter": .45, "min_through_hole_diameter": .2, "min_via_annular_width": .1,
+    rules = {"min_clearance": min(.1, min(c[1] for c in P.CLASSES.values())), "min_track_width": getattr(P, "MIN_TRACK", .1), "min_via_diameter": getattr(P, "MIN_VIA", .45), "min_through_hole_diameter": .2, "min_via_annular_width": getattr(P, "MIN_RING", .1),
              "min_copper_edge_clearance": .25, "min_hole_clearance": .2, "min_hole_to_hole": .25, "min_text_height": .6, "min_text_thickness": .1, "min_resolved_spokes": 1}
     d.setdefault("board", {}).setdefault("design_settings", {})["rules"] = rules
     d["board"]["design_settings"]["rule_severities"] = getattr(P, "SEVERITY", {})
@@ -59,6 +59,26 @@ def project():
     d["net_settings"] = {"classes": cl, "meta": {"version": 4}, "netclass_patterns": pat, "netclass_assignments": None, "net_colors": None}
     with open(path, "w") as f:
         json.dump(d, f, indent=1)
+
+
+def pour(b, zones, nets):
+    """Add copper areas: net, layer, outline, priority, solid."""
+    w, h, rad = P.SIZE
+    for i, (net, layer, poly, *opt) in enumerate(zones):
+        z = pcbnew.ZONE(b)
+        z.SetLayer(L[layer])
+        z.SetNet(nets[net])
+        o = z.Outline()
+        o.NewOutline()
+        for x, y in poly or [(-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2)]:
+            o.Append(at(x, y))
+        z.SetAssignedPriority(opt[0] if opt else 0)
+        z.SetLocalClearance(FromMM(.15))
+        z.SetMinThickness(FromMM(.15))
+        z.SetThermalReliefGap(FromMM(.2))
+        z.SetThermalReliefSpokeWidth(FromMM(.3))
+        z.SetPadConnection(pcbnew.ZONE_CONNECTION_FULL if len(opt) > 1 and opt[1] else pcbnew.ZONE_CONNECTION_THERMAL)
+        b.Add(z)
 
 
 def place():
@@ -113,20 +133,22 @@ def place():
     e.SetWidth(FromMM(.05))
     b.Add(e)
 
-    for i, (net, layer, poly, *opt) in enumerate(P.ZONES):
+    pour(b, P.ZONES, nets)
+    for layer, poly in getattr(P, "KEEP", []):       # copper areas that no track may cut through
         z = pcbnew.ZONE(b)
-        z.SetLayer(L[layer])
-        z.SetNet(nets[net])
-        o = z.Outline()
-        o.NewOutline()
-        for x, y in poly or [(-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2)]:
-            o.Append(at(x, y))
-        z.SetAssignedPriority(opt[0] if opt else 0)
-        z.SetLocalClearance(FromMM(.15))
-        z.SetMinThickness(FromMM(.15))
-        z.SetThermalReliefGap(FromMM(.2))
-        z.SetThermalReliefSpokeWidth(FromMM(.3))
-        z.SetPadConnection(pcbnew.ZONE_CONNECTION_FULL if len(opt) > 1 and opt[1] else pcbnew.ZONE_CONNECTION_THERMAL)
+        z.SetIsRuleArea(True)
+        if layer == "*":                             # no vias, but tracks may pass on other layers
+            z.SetLayerSet(pcbnew.LSET.AllCuMask(P.LAYERS))
+        else:
+            z.SetLayer(L[layer])
+        z.SetDoNotAllowTracks(layer != "*")
+        z.SetDoNotAllowVias(layer == "*")
+        z.SetDoNotAllowPads(False)
+        z.SetDoNotAllowZoneFills(False)
+        z.SetDoNotAllowFootprints(False)
+        z.Outline().NewOutline()
+        for x, y in poly:
+            z.Outline().Append(at(x, y))
         b.Add(z)
     for net, x, y, *s in getattr(P, "VIAS", []):
         v = pcbnew.PCB_VIA(b)
@@ -198,14 +220,23 @@ def route():
     for k in P.WHOLE:
         text, n = re.subn(r"(\(layer %s\s+\(type )signal" % re.escape(b.GetLayerName(L[k])), r"\1power", text)
         assert n == 1, k
+    # The router works with a little more space than the rules ask, so rounding can never break them.
+    spare = getattr(P, "SPARE", 0)
+    text = re.sub(r"\(clearance ([\d.]+)", lambda m: "(clearance %g" % (float(m[1]) + spare * 1000 if float(m[1]) > 60 else float(m[1])), text)
     with open(dsn, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
     b = pcbnew.LoadBoard(FILE)
-    r = subprocess.run([ROUTER, "-de", dsn, "-do", ses, "-mp", str(getattr(P, "PASSES", 30)), "-mt", "4"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=560)
-    log = (r.stdout + r.stderr).strip().split("\n")
-    print("\n".join(q[-160:] for q in log[-4:]))
+    with open(os.path.join(OUT, "router.log"), "w", encoding="utf-8") as f:
+        subprocess.run([ROUTER, "-de", dsn, "-do", ses, "-mp", str(getattr(P, "PASSES", 30)), "-mt", "4", *([] if getattr(P, "POLISH", True) else ["--router.optimizer.enabled=false"])], stdout=f, stderr=f, timeout=getattr(P, "MINUTES", 9) * 60)
+    with open(os.path.join(OUT, "router.log"), encoding="utf-8", errors="replace") as f:
+        print("".join(q[-160:] for q in f.readlines()[-4:]))
     assert os.path.exists(ses), "no result"
     assert pcbnew.ImportSpecctraSES(b, ses)
+    for t in b.GetTracks():                          # the router may use a smaller via than the wire's own; give it the smaller hole too
+        if t.Type() != pcbnew.PCB_VIA_T:
+            t.SetWidth(max(t.GetWidth(), FromMM(getattr(P, "MIN_TRACK", .1))))
+        elif t.GetWidth(pcbnew.F_Cu) - t.GetDrillValue() < FromMM(.2):
+            t.SetDrill(t.GetWidth(pcbnew.F_Cu) - FromMM(.2))
     pcbnew.SaveBoard(FILE, b)
 
 
@@ -228,6 +259,7 @@ def stitch(b, grid=2.2, net="/GND"):
     own = [z for z in b.Zones() if z.GetNetname() == net]
     other = [z for z in b.Zones() if z.GetNetname() != net and z.GetLayer() in (pcbnew.F_Cu, pcbnew.B_Cu)]
     other += [z for f in b.GetFootprints() for z in f.Zones() if z.GetIsRuleArea() and z.GetDoNotAllowVias()]
+    other += [z for z in b.Zones() if z.GetIsRuleArea() and z.GetDoNotAllowVias()]
     n = b.FindNet(net)
     w, h, rad = P.SIZE
     outer = [z for z in own if z.GetLayer() in (pcbnew.F_Cu, pcbnew.B_Cu)]
@@ -272,8 +304,45 @@ def stitch(b, grid=2.2, net="/GND"):
     print("added", count, "ground vias")
 
 
+def extra_vias(b, want, r=.2, hole=.2):
+    """Adds vias to a wide copper area wherever they fit between what is already there."""
+    things = list(b.GetTracks()) + list(b.GetPads())
+    n = 0
+    for net, x, y in want:
+        p, ok = at(x, y), True
+        name = "/" + net
+        for t in things:
+            near = t.GetBoundingBox()
+            near.Inflate(FromMM(.8))
+            if not near.Contains(p):
+                continue
+            hole2 = t.GetDrillSizeX() if t.Type() == pcbnew.PCB_PAD_T else t.GetDrillValue() if t.Type() == pcbnew.PCB_VIA_T else 0
+            if hole2 and (t.GetPosition() - p).EuclideanNorm() < hole2 / 2 + FromMM(hole / 2 + .26):
+                ok = False
+            if t.GetNetname() != name:
+                for k in L.values():
+                    if t.IsOnLayer(k) and t.GetEffectiveShape(k).Collide(p, FromMM(r) + max(FromMM(.105), t.GetOwnClearance(k))):
+                        ok = False
+        if ok:
+            v = pcbnew.PCB_VIA(b)
+            v.SetPosition(p), v.SetWidth(FromMM(2 * r)), v.SetDrill(FromMM(hole)), v.SetNet(b.FindNet(name))
+            b.Add(v)
+            things.append(v)
+            n += 1
+    print("added %d of %d extra power vias" % (n, len(want)))
+
+
 def finish():
     b = pcbnew.LoadBoard(FILE)
+    late = getattr(P, "LATE", [])
+    if late and not any(z.GetZoneName() == "late" for z in b.Zones()):
+        old = {z.m_Uuid.AsString() for z in b.Zones()}
+        pour(b, late, {q[0]: b.FindNet("/" + q[0]) for q in late})
+        for z in b.Zones():
+            if z.m_Uuid.AsString() not in old:
+                z.SetZoneName("late")
+    if getattr(P, "MORE", []):
+        extra_vias(b, P.MORE)
     pcbnew.ZONE_FILLER(b).Fill(b.Zones())
     stitch(b)
     pcbnew.ZONE_FILLER(b).Fill(b.Zones())
@@ -316,5 +385,8 @@ def export():
     print("exported", sorted(os.listdir(fab)))
 
 
-for step in sys.argv[2:] or ["place", "route", "finish"]:
-    {"place": place, "route": route, "finish": finish, "drc": drc, "picture": picture, "export": export}[step]()
+if __name__ == "__main__":
+    if len(sys.argv) < 3:
+        sys.exit("Say which steps to do: place route finish drc picture export (place and route start the layout again from nothing)")
+    for step in sys.argv[2:]:
+        {"place": place, "route": route, "finish": finish, "drc": drc, "picture": picture, "export": export}[step]()

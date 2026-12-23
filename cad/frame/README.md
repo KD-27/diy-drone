@@ -34,7 +34,7 @@ The first version had lumps where branches met, ripples along the arms and rough
 | Vibration | The flight controller sits on rubber grommets |
 | Cooling | The body is open above, below and at the sides of the motor drivers and computer |
 | Sensor views | Nothing in front of the scanner, camera, depth sensor or position sensor |
-| Protection | Feet keep the battery 5 mm off the ground. The [guards](../guards/README.md) cover the propellers' sides |
+| Protection | Feet keep the battery 5 mm off the ground. Stick a 4 mm rubber pad under each one: the simulation showed that the height sensor needs that extra distance to work before take-off. The [guards](../guards/README.md) cover the propellers' sides |
 | Printing | Fits a 220 mm printer. About 16% of the surface needs support |
 
 **These are calculations, not tests.** They treat the plastic as solid PETG that is equally strong in every direction, with 25 MPa as a careful limit between printed layers. A finer calculation changed the results by about 6%. Nothing has been printed yet.
