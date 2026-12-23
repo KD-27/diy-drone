@@ -14,7 +14,7 @@ The frame, the propeller guards and all three circuit boards are designed. Nothi
 
 ![The drone's frame, grown like tree branches around the parts](cad/frame/frame.png)
 
-Read the [build guide](BUILD.md) or [run the simulation](sim/README.md) yourself. See [SPEC.md](SPEC.md) for the full specification, and [ROADMAP.md](ROADMAP.md) for progress.
+Download [release v1.0](https://github.com/KD-27/diy-drone/releases/tag/v1.0), read the [build guide](BUILD.md) or [run the simulation](sim/README.md) yourself. See [SPEC.md](SPEC.md) for the full specification, and [ROADMAP.md](ROADMAP.md) for progress.
 
 ## Contents
 
